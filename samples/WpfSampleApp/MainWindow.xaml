@@ -1,0 +1,52 @@
+﻿<Window x:Class="WpfSampleApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfSampleApp"
+        mc:Ignorable="d"
+        Title="CRIWARE for C# WPF sample" Height="450" Width="800">
+    <Window.DataContext>
+        <local:MainViewModel/>
+    </Window.DataContext>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+            <Button Content="Load File" Command="{Binding PickFileCommand}"/>
+            <StackPanel DataContext="{Binding Acf}">
+                <Label Content="{Binding Name}"/>
+                <Label Content="Categories"/>
+                <ListView ItemsSource="{Binding Categories}"/>
+                <Label Content="AISAC Controls"/>
+                <ListView ItemsSource="{Binding AisacControls}"/>
+                <Label Content="Selectors"/>
+                <ListView ItemsSource="{Binding Selectors}"/>
+            </StackPanel>
+        </StackPanel>
+        <ListView x:Name="CueListView" Grid.Column="1" ItemsSource="{Binding Data}" SelectedItem="{Binding SelectedData}">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Label Content="{Binding Name}"/>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <StackPanel DataContext="{Binding SelectedItem, ElementName=CueListView}" d:DataContext="{d:DesignInstance local:CueInfo}">
+                <Label Content="{Binding Id}"/>
+                <Label Content="{Binding Name}"/>
+                <Label Content="{Binding Type}"/>
+                <Label Content="{Binding PanType}"/>
+                <ListView ItemsSource="{Binding Categories}"/>
+            </StackPanel>
+            <Polyline Grid.Row="1" Stroke="Blue" Points="{Binding Points}" Stretch="Fill"/>
+        </Grid>
+    </Grid>
+</Window>

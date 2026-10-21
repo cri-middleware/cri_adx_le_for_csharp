@@ -91,7 +91,7 @@ namespace CriWare
 		/// <para>
 		/// 説明:
 		/// バスに登録することができる PCM データを受け取るコールバック関数です。
-		///  コールバック関数の登録には criAtomExAsr_SetBusFilterCallback 関数を使用します。
+		///  コールバック関数の登録には <see cref="CriAtomExAsr.SetBusFilterCallbackByName"/> 関数を使用します。
 		///  コールバック関数を登録すると、サウンドレンダラが音声処理を行う度に、 コールバック関数が実行されるようになります。
 		///  フィルターコールバック関数には、 PCM データのフォーマットやチャンネル数、 参照可能なサンプル数、 PCM データを格納した領域のアドレスが返されます。
 		///  コールバック内では PCM データの値を直接参照可能になるので、 再生中の音声の振幅をチェックするといった用途に利用可能です。
@@ -125,6 +125,7 @@ namespace CriWare
 		/// </para>
 		/// <para>（多重音声のミキシングや前段のエフェクトによっては上記範囲を超えた値が出る可能性があります。）</para>
 		/// </remarks>
+		/// <seealso cref="CriAtomExAsr.SetBusFilterCallbackByName"/>
 		public unsafe class BusFilterCbFunc : NativeCallbackBase<BusFilterCbFunc.Arg>
 		{
 			/// <summary>コールバックイベント引数型</summary>
@@ -212,6 +213,7 @@ namespace CriWare
 		///  現状、AtomライブラリのAPIには、 PCMデータが出力されるまで処理を返さないものがいくつか存在します。
 		///  （ボイスプールの破棄処理等。）
 		///  こういった関数と本関数とを同一スレッド上で順番に呼び出すと、 当該APIがPCMデータの出力を永遠に待ち続ける形になり、 処理が復帰しなくなる可能性があります。
+		///  本関数に指定した出力チャンネル数がライブラリ初期化時に指定した出力チャンネル数より小さい場合、 未取得チャンネルの信号は破棄されます。 
 		/// </para>
 		/// <nativeinfo declaration="CriSint32 criAtomExAsr_GetPcmDataFloat32(CriSint32 output_channels, CriSint32 output_samples, CriFloat32 *output_buffer[])"/>
 		/// </remarks>

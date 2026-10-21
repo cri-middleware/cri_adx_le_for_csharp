@@ -1025,7 +1025,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomPlayer.Start"/>
 		public void SetData(IntPtr buffer, Int32 bufferSize)
 		{
-			NativeHandle.BindDataSection(buffer, bufferSize);
 			NativeMethods.criAtomPlayer_SetData(NativeHandle, buffer, bufferSize);
 		}
 

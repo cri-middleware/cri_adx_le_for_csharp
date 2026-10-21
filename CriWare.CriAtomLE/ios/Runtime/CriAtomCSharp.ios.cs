@@ -10,6 +10,9 @@ namespace CriWare{
 				atomEx = config.atomEx,
 				asr = config.asr,
 				hcaMx = config.hcaMx,
+				bufferingTime = 50,
+				outputSamplingRate = 48000,
+				useHandlingOsNotifications = true,
 			};
 			CriAtomEx.InitializeIOS(platformConfig);
 		}

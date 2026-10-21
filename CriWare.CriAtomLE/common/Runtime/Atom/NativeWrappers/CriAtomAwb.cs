@@ -180,7 +180,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomAwb.Dispose"/>
 		public static CriAtomAwb LoadFromMemory(IntPtr awbMem, Int32 awbMemSize)
 		{
-			using var _ = new NativeAllocator.BindDataSectionScope(awbMem, awbMemSize);
 			IntPtr handle;
 			return ((handle = NativeMethods.criAtomAwb_LoadFromMemory(awbMem, awbMemSize, default, default)) == IntPtr.Zero) ? default : new CriAtomAwb(handle);
 		}

@@ -1,17 +1,17 @@
 [gd_scene load_steps=13 format=3 uid="uid://dt7shdwe36mvx"]
 
-[ext_resource type="Script" path="res://script/SampleScript.cs" id="1_77eix"]
+[ext_resource type="Script" uid="uid://vbbky4n18vca" path="res://script/SampleScript.cs" id="1_77eix"]
 [ext_resource type="Texture2D" uid="uid://cci8vucipt8jf" path="res://icon/play.png" id="2_130v6"]
-[ext_resource type="Script" path="res://script/WaveView.cs" id="2_qwrw7"]
+[ext_resource type="Script" uid="uid://sbb37umsd016" path="res://script/WaveView.cs" id="2_qwrw7"]
 [ext_resource type="Texture2D" uid="uid://dv4et41005q8a" path="res://icon/play_p.png" id="3_k5yx4"]
 [ext_resource type="Texture2D" uid="uid://b3hxnlnbiltny" path="res://icon/stop.png" id="4_c3hx5"]
 [ext_resource type="Texture2D" uid="uid://ds0n7pwiyptji" path="res://icon/stop_p.png" id="5_ijmm8"]
 [ext_resource type="Texture2D" uid="uid://c7jcendoqsvra" path="res://icon/pause.png" id="6_whaif"]
 [ext_resource type="Texture2D" uid="uid://by5hxuyw67bub" path="res://icon/pause_p.png" id="7_mtgd5"]
-[ext_resource type="Script" path="res://script/CriWareConsole.cs" id="8_wci37"]
+[ext_resource type="Script" uid="uid://dg4jl3qeiirvi" path="res://script/CriWareConsole.cs" id="8_wci37"]
 [ext_resource type="ButtonGroup" uid="uid://c4h4kkm22fv7e" path="res://radiobutton.tres" id="9_23abx"]
-[ext_resource type="Script" path="res://script/PlayCue.cs" id="10_4vfmq"]
-[ext_resource type="Script" path="res://script/SetNextBlock.cs" id="11_8eaus"]
+[ext_resource type="Script" uid="uid://wydpolktnp5r" path="res://script/PlayCue.cs" id="10_4vfmq"]
+[ext_resource type="Script" uid="uid://b21foeffe1pvt" path="res://script/SetNextBlock.cs" id="11_8eaus"]
 
 [node name="Control" type="Control"]
 layout_mode = 3
@@ -33,9 +33,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 4
+current_tab = 0
 
 [node name="Basic Controls" type="MarginContainer" parent="CanvasLayer/TabContainer"]
 layout_mode = 2
+metadata/_tab_index = 0
 
 [node name="Panel" type="Panel" parent="CanvasLayer/TabContainer/Basic Controls"]
 layout_mode = 2
@@ -187,6 +189,7 @@ alignment = 2
 [node name="ADX Functions" type="MarginContainer" parent="CanvasLayer/TabContainer"]
 visible = false
 layout_mode = 2
+metadata/_tab_index = 1
 
 [node name="Panel" type="Panel" parent="CanvasLayer/TabContainer/ADX Functions"]
 layout_mode = 2

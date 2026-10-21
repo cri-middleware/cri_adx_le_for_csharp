@@ -21,26 +21,37 @@ namespace CriWare.InteropHelpers
 		static protected Dictionary<nint, NativeCallbackBase<TArgs>> instances = new Dictionary<nint, NativeCallbackBase<TArgs>>();
 		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 		protected static void InvokeCallbackInternal(IntPtr obj, TArgs args) =>
-			instances[obj].Event?.Invoke(args);
+			instances[obj]._event?.Invoke(args);
 #pragma warning restore 1591
-		/// <inheritdoc/>
-		public event Action<TArgs> Event;
 
+		event Action<TArgs> _event;
+		/// <inheritdoc/>
+		public event Action<TArgs> Event
+		{
+			add
+			{
+				setCallback();
+				_event += value;
+			}
+			remove => _event -= value;
+		}
+
+		Action setCallback;
 		Action clearCallback;
 		/// <exclude/>
 		protected NativeCallbackBase(Action<IntPtr, IntPtr> setFunction, IntPtr nativeCallback)
 		{
-			clearCallback = () => setFunction(default, default);
 			nint key = Guid.NewGuid().GetHashCode();
 			instances.Add(key, this);
-			setFunction(nativeCallback, key);
+			setCallback = () => setFunction(nativeCallback, key);
+			clearCallback = () => setFunction(default, default);
 		}
 		/// <exclude/>
 		protected NativeCallbackBase(Action<IntPtr> setFunction, IntPtr nativeCallback)
 		{
-			clearCallback = () => setFunction(default);
 			instances.Add(default, this);
-			setFunction(nativeCallback);
+			setCallback = () => setFunction(nativeCallback);
+			clearCallback = () => setFunction(default);
 		}
 		/// <exclude/>
 		~NativeCallbackBase() => clearCallback?.Invoke();
@@ -56,26 +67,37 @@ namespace CriWare.InteropHelpers
 		static protected Dictionary<nint, NativeCallbackBase<TArgs, TReturn>> instances = new Dictionary<nint, NativeCallbackBase<TArgs, TReturn>>();
 		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 		protected static TReturn InvokeCallbackInternal(IntPtr obj, TArgs args) =>
-			instances[obj].Event?.Invoke(args) ?? default;
+			instances[obj]._event?.Invoke(args) ?? default;
 #pragma warning restore 1591
+
+		event Func<TArgs, TReturn> _event;
 		/// <inheritdoc/>
-		public event Func<TArgs, TReturn> Event;
+		public event Func<TArgs, TReturn> Event
+		{
+			add
+			{
+				setCallback();
+				_event += value;
+			}
+			remove => _event -= value;
+		}
 
 		Action clearCallback;
+		Action setCallback;
 		/// <exclude/>
 		protected NativeCallbackBase(Action<IntPtr, IntPtr> setFunction, IntPtr nativeCallback)
 		{
-			clearCallback = () => setFunction(default, default);
 			nint key = Guid.NewGuid().GetHashCode();
 			instances.Add(key, this);
-			setFunction(nativeCallback, key);
+			setCallback = () => setFunction(nativeCallback, key);
+			clearCallback = () => setFunction(default, default);
 		}
 		/// <exclude/>
 		protected NativeCallbackBase(Action<IntPtr> setFunction, IntPtr nativeCallback)
 		{
-			clearCallback = () => setFunction(default);
 			instances.Add(default, this);
-			setFunction(nativeCallback);
+			setCallback = () => setFunction(nativeCallback);
+			clearCallback = () => setFunction(default);
 		}
 		/// <exclude/>
 		~NativeCallbackBase() => clearCallback?.Invoke();

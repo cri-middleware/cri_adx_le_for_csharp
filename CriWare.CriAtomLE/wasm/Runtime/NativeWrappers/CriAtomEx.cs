@@ -91,12 +91,8 @@ namespace CriWare
 		/// <item><description><see cref="CriAtomExAsr.Initialize"/></description></item>
 		/// <item><description><see cref="CriAtomExHcaMx.Initialize"/></description></item>
 		/// </list>
-		/// </para>
-		/// <see><see cref="CriAtomEx.FinalizeWEBAUDIO"/></see>
-		/// <para>
 		/// 本関数を実行する場合、上記関数を実行しないでください。
-		///  本関数を実行後、必ず対になる 
-		///  関数を実行してください。
+		///  本関数を実行後、必ず対になる <see cref="CriAtomEx.FinalizeWEBAUDIO"/> 関数を実行してください。
 		///  また、 <see cref="CriAtomEx.Finalize"/>_WebAudio 関数を実行するまでは、本関数を再度実行しないでください。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx_Initialize_WEBAUDIO(const CriAtomExConfig_WEBAUDIO *config, void *work, CriSint32 work_size)"/>
@@ -125,11 +121,8 @@ namespace CriWare
 		/// <item><description><see cref="CriAtomExAsr.Finalize"/></description></item>
 		/// <item><description><see cref="CriAtomExHcaMx.Finalize"/></description></item>
 		/// </list>
-		/// </para>
-		/// <see><see cref="CriAtomEx.InitializeWEBAUDIO"/></see>
-		/// <para>
 		/// 本関数を実行する場合、上記関数を実行しないでください。
-		///  関数実行前に本関数を実行することはできません。
+		/// <see cref="CriAtomEx.InitializeWEBAUDIO"/> 関数実行前に本関数を実行することはできません。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx_Finalize_WEBAUDIO(void)"/>
 		/// </remarks>
@@ -153,7 +146,7 @@ namespace CriWare
 		///  音途切れの影響を緩和することができます。
 		///  一方、バッファリング時間を増やすと発音遅延が増えるデメリットがあります。
 		///  そのため、ファイル読み込みなど重い処理の前に本関数でバッファリング時間を増やし、
-		///  処理後に0に戻すことを推奨します。 設定できる値は0（デフォルト）～200 msです。 
+		///  処理後に40に戻すことを推奨します。 設定できる値は40（デフォルト）～200 msです。 
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx_SetBufferingTime_WEBAUDIO(CriSint32 buffering_time)"/>
 		/// </remarks>
@@ -174,6 +167,8 @@ namespace CriWare
 			public CriAtomExHcaMx.Config hcaMx;
 
 			public CriAtomEx.MixerType_WEBAUDIO defaultMixerType;
+
+			public NativeBool runInBackground;
 
 		}
 		public enum MixerType_WEBAUDIO

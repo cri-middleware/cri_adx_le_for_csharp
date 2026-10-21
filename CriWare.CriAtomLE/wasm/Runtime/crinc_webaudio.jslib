@@ -1671,7 +1671,7 @@ $CriNc: {
 
 				//aux.c からバッファーを取ってきて自分に入れる
 				if(this.cbfunc){
-					{{{makeDynCall("vii", 'waveData.cbfunc')}}}(waveData.cbobj, 1);
+					{{{makeDynCall("vii", 'this.cbfunc')}}}(this.cbobj, 1);
 				}
 
 				var float_buffer = [];
@@ -1849,7 +1849,7 @@ WAJS_Initialize: function() {
 
 	// AudioContextを作成
 	if (AudioContext) {
-		var context = CriNc.wactx || itf["audioContext"] || new AudioContext();
+		var context = CriNc.wactx || itf["audioContext"] || new AudioContext({sampleRate:48000});
 
 		CriNc.wactx = itf["audioContext"] = context;
 

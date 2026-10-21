@@ -24,6 +24,33 @@ namespace CriWare
 	/// <seealso cref="CriAtomExPlayer.CriAtomExPlayer"/>
 	public partial class CriAtomExPlayer : IDisposable
 	{
+		/// <summary>3D音源再生位置更新タイプの設定 </summary>
+		/// <param name="type">再生位置更新タイプ </param>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 3Dポジショニング再生中に3D音源の位置が更新された場合の再生位置の振る舞いを設定します。
+		///  本関数で再生位置更新タイプを設定後、<see cref="CriAtomExPlayer.Start"/> 関数により再生開始すると、設定された再生位置更新タイプが適用されます。
+		///  デフォルト値を設定する場合、ツール側で設定した再生位置の振る舞いが適用されます。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 本パラメーターは <see cref="CriAtomExPlayer.ResetParameters"/> 関数にてクリアされます。
+		///  設定後、<see cref="CriAtomExPlayer.Update"/> 関数、<see cref="CriAtomExPlayer.UpdateAll"/> 関数を呼び出しても、 すでに再生開始された波形データには適用されません。
+		///  3D音源オブジェクトリストを用いた再生の場合、3D音源再生位置更新タイプは常に「音源位置に追従」となります。
+		/// </para>
+		/// <nativeinfo declaration="void criAtomExPlayer_Set3dSourcePlaybackPositionUpdateType(CriAtomExPlayerHn player, CriAtomEx3dSourcePlaybackPositionUpdateType type)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx3dSource"/>
+		/// <seealso cref="CriAtomExPlayer.Set3dSourceHn"/>
+		/// <seealso cref="CriAtomExPlayer.Update"/>
+		/// <seealso cref="CriAtomExPlayer.UpdateAll"/>
+		/// <seealso cref="CriAtomExPlayer.ResetParameters"/>
+		public void Set3dSourcePlaybackPositionUpdateType(CriAtomEx3dSource.PlaybackPositionUpdateType type)
+		{
+			NativeMethods.criAtomExPlayer_Set3dSourcePlaybackPositionUpdateType(NativeHandle, type);
+		}
+
 		/// <summary>再生開始位置の指定 </summary>
 		/// <param name="startTimeUs">再生開始位置（マイクロ秒指定） </param>
 		/// <remarks>
@@ -1049,7 +1076,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomEx.IsDataPlaying"/>
 		public void SetData(IntPtr buffer, Int32 size)
 		{
-			NativeHandle.BindDataSection(buffer, size);
 			NativeMethods.criAtomExPlayer_SetData(NativeHandle, buffer, size);
 		}
 
@@ -2078,7 +2104,7 @@ namespace CriWare
 		/// <para>
 		/// 説明:
 		/// AtomExプレーヤーで再生するシーケンスの再生レシオを設定します。
-		///  再生レシオの設定範囲は 0.0f ～ 2.0f です。
+		///  再生レシオの設定範囲は 0.0f ～ 4.0f です。
 		///  範囲外の値を設定した場合は、下限値もしくは上限値が設定されます。 
 		/// </para>
 		/// <para>
@@ -3007,6 +3033,7 @@ namespace CriWare
 		/// </list>
 		/// </para>
 		/// <b><b>加算</b></b>
+		/// <see>CriSint32</see>
 		/// <see><see cref="CriAtomExPlayer.ResetParameters"/></see>
 		/// <para>
 		/// 注意:
@@ -3017,7 +3044,8 @@ namespace CriWare
 		///  キュー再生時、データ側にボイスプライオリティが設定されている場合に本関数を呼び出すと、 データ側に設定されている値と本関数による設定値とを
 		/// した値が適用されます。
 		///  例えば、データ側のプライオリティが255、AtomExプレーヤーのプライオリティが45の場合、 実際に適用されるプライオリティは300になります。
-		///  本関数で設定可能な値の範囲は-255～255ですが、ライブラリ内部の計算は CriSint32 の範囲で行われるため、 データ側と加算した結果は-255～255を超える場合があります。
+		///  本関数で設定可能な値の範囲は-255～255ですが、ライブラリ内部の計算は 
+		///  の範囲で行われるため、 データ側と加算した結果は-255～255を超える場合があります。
 		///  本パラメーターは 
 		///  関数にてクリアされます。 
 		/// </para>

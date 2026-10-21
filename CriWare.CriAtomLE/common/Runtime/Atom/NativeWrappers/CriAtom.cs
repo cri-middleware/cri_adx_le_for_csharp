@@ -70,7 +70,7 @@ namespace CriWare
 		/// 説明:
 		/// ライブラリのバージョン、ビルドした日時、プラットフォームの情報が表示されます。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtom_GetVersionString(void)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtom_GetVersionString(void)"/>
 		/// </remarks>
 		public static NativeString GetVersionString()
 		{
@@ -814,23 +814,23 @@ namespace CriWare
 		/// 音声データの各チャンネルと出力スピーカーの対応付けを変更します。
 		///  Atomライブラリは、デフォルト状態では音声データが以下のチャンネル構成であると想定して動作します。
 		/// <list type="table">
-		/// <item><description>チャンネル数   </description><description>想定されるチャンネル構成    </description></item>
-		/// <item><description>1   </description><description><see cref="CriAtom.ChannelConfig.Mono"/>    </description></item>
-		/// <item><description>2   </description><description><see cref="CriAtom.ChannelConfig.Stereo"/>    </description></item>
-		/// <item><description>3   </description><description><see cref="CriAtom.ChannelConfig._3Lrc"/>    </description></item>
-		/// <item><description>4   </description><description><see cref="CriAtom.ChannelConfig.Quad"/>    </description></item>
-		/// <item><description>5   </description><description><see cref="CriAtom.ChannelConfig._5"/>    </description></item>
-		/// <item><description>6   </description><description><see cref="CriAtom.ChannelConfig._5_1"/>    </description></item>
-		/// <item><description>7   </description><description><see cref="CriAtom.ChannelConfig._6_1"/>    </description></item>
-		/// <item><description>8   </description><description><see cref="CriAtom.ChannelConfig._7_1"/>    </description></item>
-		/// <item><description>9   </description><description><see cref="CriAtom.ChannelConfig.Ambisonics2p"/>    </description></item>
-		/// <item><description>10   </description><description><see cref="CriAtom.ChannelConfig._7_1_2"/>    </description></item>
-		/// <item><description>12   </description><description><see cref="CriAtom.ChannelConfig._7_1_4"/>    </description></item>
-		/// <item><description>16   </description><description><see cref="CriAtom.ChannelConfig._7_1_4_4"/>    </description></item>
-		/// <item><description>25   </description><description><see cref="CriAtom.ChannelConfig.Ambisonics4p"/>    </description></item>
-		/// <item><description>36   </description><description><see cref="CriAtom.ChannelConfig.Ambisonics5p"/>    </description></item>
-		/// <item><description>49   </description><description><see cref="CriAtom.ChannelConfig.Ambisonics6p"/>    </description></item>
-		/// <item><description>64   </description><description><see cref="CriAtom.ChannelConfig.Ambisonics7p"/>   </description></item>
+		/// <item><description>チャンネル数  </description><description>想定されるチャンネル構成  </description></item>
+		/// <item><description>1  </description><description><see cref="CriAtom.ChannelConfig.Mono"/>  </description></item>
+		/// <item><description>2  </description><description><see cref="CriAtom.ChannelConfig.Stereo"/>  </description></item>
+		/// <item><description>3  </description><description><see cref="CriAtom.ChannelConfig._3Lrc"/>  </description></item>
+		/// <item><description>4  </description><description><see cref="CriAtom.ChannelConfig.Quad"/>  </description></item>
+		/// <item><description>5  </description><description><see cref="CriAtom.ChannelConfig._5"/>  </description></item>
+		/// <item><description>6  </description><description><see cref="CriAtom.ChannelConfig._5_1"/>  </description></item>
+		/// <item><description>7  </description><description><see cref="CriAtom.ChannelConfig._6_1"/>  </description></item>
+		/// <item><description>8  </description><description><see cref="CriAtom.ChannelConfig._7_1"/>  </description></item>
+		/// <item><description>9  </description><description><see cref="CriAtom.ChannelConfig.Ambisonics2p"/>  </description></item>
+		/// <item><description>10  </description><description><see cref="CriAtom.ChannelConfig._7_1_2"/>  </description></item>
+		/// <item><description>12  </description><description><see cref="CriAtom.ChannelConfig._7_1_4"/>  </description></item>
+		/// <item><description>16  </description><description><see cref="CriAtom.ChannelConfig._7_1_4_4"/>  </description></item>
+		/// <item><description>25  </description><description><see cref="CriAtom.ChannelConfig.Ambisonics4p"/>  </description></item>
+		/// <item><description>36  </description><description><see cref="CriAtom.ChannelConfig.Ambisonics5p"/>  </description></item>
+		/// <item><description>49  </description><description><see cref="CriAtom.ChannelConfig.Ambisonics6p"/>  </description></item>
+		/// <item><description>64  </description><description><see cref="CriAtom.ChannelConfig.Ambisonics7p"/>  </description></item>
 		/// </list>
 		/// 再生する音声データのチャンネル構成が上記と異なる場合には、本関数を使用してチャンネル構成を変更する必要があります。
 		/// </para>
@@ -987,19 +987,23 @@ namespace CriWare
 		/// 指定したチャンネル数の音声データについて、チャンネルの読み込み順序を変更します。
 		///  Atomライブラリは、デフォルト状態では音声データが以下のチャンネル順序でインターリーブされていると想定して動作します。
 		/// <list type="table">
-		/// <item><description>チャンネル番号   </description><description>想定されるチャンネル    </description></item>
-		/// <item><description>0   </description><description>レフト    </description></item>
-		/// <item><description>1   </description><description>ライト    </description></item>
-		/// <item><description>2   </description><description>センター    </description></item>
-		/// <item><description>3   </description><description>LFE    </description></item>
-		/// <item><description>4   </description><description>サラウンドレフト    </description></item>
-		/// <item><description>5   </description><description>サラウンドライト    </description></item>
-		/// <item><description>6   </description><description>サラウンドバックレフト    </description></item>
-		/// <item><description>7   </description><description>サラウンドバックライト    </description></item>
-		/// <item><description>8   </description><description>トップフロントレフト    </description></item>
-		/// <item><description>9   </description><description>トップフロントライト    </description></item>
-		/// <item><description>10   </description><description>トップバックレフト    </description></item>
-		/// <item><description>11   </description><description>トップバックライト   </description></item>
+		/// <item><description>チャンネル番号  </description><description>想定されるチャンネル  </description></item>
+		/// <item><description>0  </description><description>レフト  </description></item>
+		/// <item><description>1  </description><description>ライト  </description></item>
+		/// <item><description>2  </description><description>センター  </description></item>
+		/// <item><description>3  </description><description>LFE  </description></item>
+		/// <item><description>4  </description><description>サラウンドレフト  </description></item>
+		/// <item><description>5  </description><description>サラウンドライト  </description></item>
+		/// <item><description>6  </description><description>サラウンドバックレフト  </description></item>
+		/// <item><description>7  </description><description>サラウンドバックライト  </description></item>
+		/// <item><description>8  </description><description>トップフロントレフト  </description></item>
+		/// <item><description>9  </description><description>トップフロントライト  </description></item>
+		/// <item><description>10  </description><description>トップバックレフト  </description></item>
+		/// <item><description>11  </description><description>トップバックライト  </description></item>
+		/// <item><description>12  </description><description>ボトムフロントレフトスピーカー  </description></item>
+		/// <item><description>13  </description><description>ボトムフロントライトスピーカー  </description></item>
+		/// <item><description>14  </description><description>ボトムバックレフトスピーカー  </description></item>
+		/// <item><description>15  </description><description>ボトムバックライトスピーカー  </description></item>
 		/// </list>
 		/// 再生する音声データの並び順が上記と異なる場合には、本関数を使用してチャンネルの読み込み順序を変更する必要があります。
 		///  例えば、入力音声のサラウンドバック成分がサラウンド成分より前にある7.1chの音声データ （4、5チャンネル目と6、7チャンネル目とが入れ替わった音声データ）を使用する場合、 以下のようなコードでチャンネル並び順を指定する必要があります。
@@ -1011,15 +1015,15 @@ namespace CriWare
 		///  （モノラル音声をセンタースピーカーから出力するには、パンスピーカータイプを変更する必要があります。）
 		///  5.1.2chの音声データは、デフォルトで以下のチャンネル順序と解釈されます。
 		/// <list type="table">
-		/// <item><description>チャンネル番号   </description><description>想定されるチャンネル    </description></item>
-		/// <item><description>0   </description><description>レフト    </description></item>
-		/// <item><description>1   </description><description>ライト    </description></item>
-		/// <item><description>2   </description><description>センター    </description></item>
-		/// <item><description>3   </description><description>LFE    </description></item>
-		/// <item><description>4   </description><description>サラウンドレフト    </description></item>
-		/// <item><description>5   </description><description>サラウンドライト    </description></item>
-		/// <item><description>6   </description><description>トップレフト    </description></item>
-		/// <item><description>7   </description><description>トップトライト   </description></item>
+		/// <item><description>チャンネル番号  </description><description>想定されるチャンネル  </description></item>
+		/// <item><description>0  </description><description>レフト  </description></item>
+		/// <item><description>1  </description><description>ライト  </description></item>
+		/// <item><description>2  </description><description>センター  </description></item>
+		/// <item><description>3  </description><description>LFE  </description></item>
+		/// <item><description>4  </description><description>サラウンドレフト  </description></item>
+		/// <item><description>5  </description><description>サラウンドライト  </description></item>
+		/// <item><description>6  </description><description>トップレフト  </description></item>
+		/// <item><description>7  </description><description>トップトライト  </description></item>
 		/// </list>
 		/// </para>
 		/// <para>
@@ -1515,11 +1519,11 @@ namespace CriWare
 			/// </code>
 			/// <list>
 			/// <list type="table"><listheader><term><b>最大出力チャンネル数と再生可能なデータの関係</b></term></listheader>
-			/// <item><description>最大出力チャンネル数（指定する値）  </description><description>作成されたAtomプレーヤーで再生可能なデータ   </description></item>
-			/// <item><description>1  </description><description>モノラル   </description></item>
-			/// <item><description>2  </description><description>モノラル、ステレオ   </description></item>
-			/// <item><description>6  </description><description>モノラル、ステレオ、5.1ch   </description></item>
-			/// <item><description>8  </description><description>モノラル、ステレオ、5.1ch、7.1ch   </description></item>
+			/// <item><description>最大出力チャンネル数（指定する値） </description><description>作成されたAtomプレーヤーで再生可能なデータ </description></item>
+			/// <item><description>1 </description><description>モノラル </description></item>
+			/// <item><description>2 </description><description>モノラル、ステレオ </description></item>
+			/// <item><description>6 </description><description>モノラル、ステレオ、5.1ch </description></item>
+			/// <item><description>8 </description><description>モノラル、ステレオ、5.1ch、7.1ch </description></item>
 			/// </list>
 			/// </list>
 			/// <para>
@@ -1643,11 +1647,11 @@ namespace CriWare
 			/// </code>
 			/// <list>
 			/// <list type="table"><listheader><term><b>最大出力チャンネル数と再生可能なデータの関係</b></term></listheader>
-			/// <item><description>最大出力チャンネル数（指定する値）  </description><description>作成されたAtomプレーヤーで再生可能なデータ   </description></item>
-			/// <item><description>1  </description><description>モノラル   </description></item>
-			/// <item><description>2  </description><description>モノラル、ステレオ   </description></item>
-			/// <item><description>6  </description><description>モノラル、ステレオ、5.1ch   </description></item>
-			/// <item><description>8  </description><description>モノラル、ステレオ、5.1ch、7.1ch   </description></item>
+			/// <item><description>最大出力チャンネル数（指定する値） </description><description>作成されたAtomプレーヤーで再生可能なデータ </description></item>
+			/// <item><description>1 </description><description>モノラル </description></item>
+			/// <item><description>2 </description><description>モノラル、ステレオ </description></item>
+			/// <item><description>6 </description><description>モノラル、ステレオ、5.1ch </description></item>
+			/// <item><description>8 </description><description>モノラル、ステレオ、5.1ch、7.1ch </description></item>
 			/// </list>
 			/// </list>
 			/// <para>
@@ -3382,6 +3386,32 @@ namespace CriWare
 		/// <para>ハードウェア固有 </para>
 		/// </remarks>
 		public const Int32 FormatHw3 = (0x00010003);
+		internal const string CRIATOMVERNUM = "2.31.193";
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>なし </para>
+		/// </remarks>
+		public const Int32 FormatNone = (0x00000000);
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>インストゥルメント </para>
+		/// </remarks>
+		public const Int32 FormatInstrument = (0x0000000C);
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>入力ポート </para>
+		/// </remarks>
+		public const Int32 FormatInputPort = (0x00000100);
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>マイク入力 </para>
+		/// </remarks>
+		public const Int32 FormatMicInput = (0x00000101);
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>AUX入力 </para>
+		/// </remarks>
+		public const Int32 FormatAuxInput = (0x00000102);
 
 
 

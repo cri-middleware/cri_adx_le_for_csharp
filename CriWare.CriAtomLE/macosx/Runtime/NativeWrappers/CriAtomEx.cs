@@ -72,15 +72,9 @@ namespace CriWare
 		/// <item><description><see cref="CriAtomExAsr.Initialize"/></description></item>
 		/// <item><description><see cref="CriAtomExHcaMx.Initialize"/></description></item>
 		/// </list>
-		/// </para>
-		/// <see><see cref="CriAtomEx.FinalizeMACOSX"/></see>
-		/// <see><see cref="CriAtomEx.FinalizeMACOSX"/></see>
-		/// <para>
 		/// 本関数を実行する場合、上記関数を実行しないでください。
-		///  本関数を実行後、必ず対になる 
-		///  関数を実行してください。
-		///  また、 
-		///  関数を実行するまでは、本関数を再度実行しないでください。
+		///  本関数を実行後、必ず対になる <see cref="CriAtomEx.FinalizeMACOSX"/> 関数を実行してください。
+		///  また、 <see cref="CriAtomEx.FinalizeMACOSX"/> 関数を実行するまでは、本関数を再度実行しないでください。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx_Initialize_MACOSX(const CriAtomExConfig_MACOSX *config, void *work, CriSint32 work_size)"/>
 		/// </remarks>
@@ -108,11 +102,8 @@ namespace CriWare
 		/// <item><description><see cref="CriAtomExAsr.Finalize"/></description></item>
 		/// <item><description><see cref="CriAtomExHcaMx.Finalize"/></description></item>
 		/// </list>
-		/// </para>
-		/// <see><see cref="CriAtomEx.InitializeMACOSX"/></see>
-		/// <para>
 		/// 本関数を実行する場合、上記関数を実行しないでください。
-		///  関数実行前に本関数を実行することはできません。
+		/// <see cref="CriAtomEx.InitializeMACOSX"/> 関数実行前に本関数を実行することはできません。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx_Finalize_MACOSX(void)"/>
 		/// </remarks>

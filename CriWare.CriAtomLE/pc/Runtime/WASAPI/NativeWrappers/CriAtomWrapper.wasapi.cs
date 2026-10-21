@@ -18,6 +18,18 @@ namespace CriWare
 		{
 #if !CRI_ENABLE_HEADLESS_MODE && (((UNITY_STANDALONE_WIN || UNITY_GAMECORE) && !UNITY_EDITOR) || UNITY_EDITOR_WIN || win)
 		[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtom_SetHapticDeviceId_WASAPI(IntPtr deviceId, CriAtom.HapticDeviceType_WASAPI deviceType);
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtom_SetVirtualSideSpeakerEnabled_WASAPI(NativeBool isEnable);
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern Int32 criAtom_CalculateStartParallelMixerWorkSize_WASAPI(UInt32 numSubMixers);
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtom_StartParallelMixer_WASAPI(UInt32 numSubMixers, IntPtr work, Int32 workSize);
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtom_FinishParallelMixer_WASAPI();
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern NativeBool criAtom_IsEnabledParallelMixer_WASAPI();
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 		internal static extern Int32 criAtom_CalculateWorkSize_WASAPI(CriAtom.ConfigWASAPI* config);
 [DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 		internal static extern void criAtom_Initialize_WASAPI(CriAtom.ConfigWASAPI* config, IntPtr work, Int32 workSize);
@@ -54,6 +66,12 @@ namespace CriWare
 [DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 		internal static extern NativeBool criAtom_IsSpatialAudioEnabled_WASAPI(CriAtom.SoundRendererType type);
 #else
+			internal static void criAtom_SetHapticDeviceId_WASAPI(IntPtr deviceId, CriAtom.HapticDeviceType_WASAPI deviceType) { }
+			internal static void criAtom_SetVirtualSideSpeakerEnabled_WASAPI(NativeBool isEnable) { }
+			internal static Int32 criAtom_CalculateStartParallelMixerWorkSize_WASAPI(UInt32 numSubMixers) { return default(Int32); }
+			internal static void criAtom_StartParallelMixer_WASAPI(UInt32 numSubMixers, IntPtr work, Int32 workSize) { }
+			internal static void criAtom_FinishParallelMixer_WASAPI() { }
+			internal static NativeBool criAtom_IsEnabledParallelMixer_WASAPI() { return default(NativeBool); }
 			internal static Int32 criAtom_CalculateWorkSize_WASAPI(CriAtom.ConfigWASAPI* config) { return default(Int32); }
 			internal static void criAtom_Initialize_WASAPI(CriAtom.ConfigWASAPI* config, IntPtr work, Int32 workSize) { }
 			internal static void criAtom_Finalize_WASAPI() { }
@@ -90,6 +108,21 @@ namespace CriWare
 			internal static Int32 criAtomEx_CalculateWorkSize_WASAPI(CriAtomEx.ConfigWASAPI* config) { return default(Int32); }
 			internal static void criAtomEx_Initialize_WASAPI(CriAtomEx.ConfigWASAPI* config, IntPtr work, Int32 workSize) { }
 			internal static void criAtomEx_Finalize_WASAPI() { }
+#endif
+		}
+	}
+	public partial class CriAtomExAsrRack
+	{
+		unsafe partial class NativeMethods
+		{
+#if !CRI_ENABLE_HEADLESS_MODE && (((UNITY_STANDALONE_WIN || UNITY_GAMECORE) && !UNITY_EDITOR) || UNITY_EDITOR_WIN || win)
+		[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtomExAsrRack_SetHapticDeviceId_WASAPI(Int32 rackId, IntPtr busName, IntPtr deviceId, CriAtom.HapticDeviceType_WASAPI deviceType);
+[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+		internal static extern void criAtomExAsrRack_SetDeviceId_WASAPI(Int32 rackId, IntPtr busName, IntPtr deviceId);
+#else
+			internal static void criAtomExAsrRack_SetHapticDeviceId_WASAPI(Int32 rackId, IntPtr busName, IntPtr deviceId, CriAtom.HapticDeviceType_WASAPI deviceType) { }
+			internal static void criAtomExAsrRack_SetDeviceId_WASAPI(Int32 rackId, IntPtr busName, IntPtr deviceId) { }
 #endif
 		}
 	}

@@ -14,11 +14,20 @@ namespace CriWare.InteropHelpers
 	/// CRIWAREのオブジェクトインスタンスを取り扱うハンドルを表現する構造体です。
 	/// 各ネイティブラッパーオブジェクト内で利用されます。
 	/// </remarks>
-	public struct NativeHandleIntPtr : IEquatable<NativeHandleIntPtr>
+	public readonly struct NativeHandleIntPtr : IEquatable<NativeHandleIntPtr>
 	{
-		IntPtr handle;
-		IntPtr memory;
-		int memoryId;
+		readonly IntPtr handle;
+		readonly IntPtr memory;
+		readonly int memoryId;
+		readonly bool ownsHandle;
+
+		private NativeHandleIntPtr(IntPtr handle, IntPtr memory, int memoryId, bool ownsHandle)
+		{
+			this.handle = handle;
+			this.memory = memory;
+			this.memoryId = memoryId;
+			this.ownsHandle = ownsHandle;
+		}
 
 		/// <summary>
 		/// ハンドルの有効状態
@@ -38,23 +47,19 @@ namespace CriWare.InteropHelpers
 		/// <see cref="System.IDisposable"/>を実装した各CRIWAREオブジェクトの<see cref="System.IDisposable.Dispose"/>メソッド内では本プロパティに従ったハンドリングを行っているため、
 		/// 破棄の呼び出し前に本プロパティを確認する必要はありません。
 		/// </remarks>
-		public bool IsDestroyable => IsAvailable && (NativeAllocator.GetHandle(memory) == handle || NativeAllocator.IsOwnerless(memory));
+		public bool IsDestroyable =>
+			IsAvailable && (
+				IsOwningHandle || // has ownership
+				NativeAllocator.IsOwnerless(memory) // allows pre-allocated handles ex:CriFsBinder
+			);
 
 		/// <exclude />
 		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-		public bool IsOwningHandle => NativeAllocator.GetHandle(memory) == handle;
+		public bool IsOwningHandle => ownsHandle;
 
 		/// <exclude />
 		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 		public unsafe nint Memory => memory + sizeof(NativeAllocator.MemoryInfo);
-
-		/// <exclude/>
-		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-		public unsafe void BindDataSection(nint buffer, Int64 size)
-		{
-			((NativeAllocator.MemoryInfo*)memory)->data = buffer;
-			((NativeAllocator.MemoryInfo*)memory)->data_size = size;
-		}
 
 		/// <inheritdoc/>
 		public bool Equals(NativeHandleIntPtr other) =>
@@ -67,17 +72,16 @@ namespace CriWare.InteropHelpers
 			HashCode.Combine(handle, memory, memoryId);
 
 		/// <exclude/>
-		public static implicit operator NativeHandleIntPtr(IntPtr pointer)
+		public static unsafe implicit operator NativeHandleIntPtr(IntPtr pointer)
 		{
 			if (pointer == IntPtr.Zero)
 				throw new Exception("[CRIWARE] Returned NativeHandle is NULL.");
 			var mem = NativeAllocator.GetContainingMemory(pointer);
-			return new NativeHandleIntPtr()
-			{
-				handle = pointer,
-				memory = mem,
-				memoryId = NativeAllocator.GetId(mem),
-			};
+			// add ownership to first assigned handle
+			var ownsHandle = NativeAllocator.GetHandle(mem) == 0;
+			if (ownsHandle)
+				((NativeAllocator.MemoryInfo*)mem)->handle = pointer;
+			return new NativeHandleIntPtr(pointer, mem, NativeAllocator.GetId(mem), ownsHandle);
 		}
 		/// <exclude/>
 		public static implicit operator IntPtr(NativeHandleIntPtr handle)
@@ -96,6 +100,5 @@ namespace CriWare.InteropHelpers
 		public static implicit operator IntPtr(NativeHandleId id) => id.id;
 		public static implicit operator NativeHandleId(IntPtr ptr) => new NativeHandleId() { id = ptr };
 		public bool IsDestroyable => true;
-		public void BindDataSection(nint buffer, Int64 size) { }
 	}
 }

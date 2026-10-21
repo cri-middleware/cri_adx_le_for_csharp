@@ -10,26 +10,32 @@ using System.Runtime.CompilerServices;
 using CriWare.InteropHelpers;
 using System.ComponentModel;
 
-namespace CriWare{
-	public partial class CriAtomEx {
+namespace CriWare
+{
+	public partial class CriAtomEx
+	{
 		/// <exclude />
 		[EditorBrowsable(EditorBrowsableState.Never)]
-		public static unsafe void RegisterAcfData(ReadOnlySpan<byte> data){
-			fixed(byte* ptr = data)
+		public static unsafe void RegisterAcfData(ReadOnlySpan<byte> data)
+		{
+			fixed (byte* ptr = data)
 				RegisterAcfData((IntPtr)ptr, data.Length);
 		}
 	}
 
-	public partial class CriAtomExAcb {
+	public partial class CriAtomExAcb
+	{
 		/// <exclude />
 		[EditorBrowsable(EditorBrowsableState.Never)]
-		public static unsafe CriAtomExAcb LoadAcbData(ReadOnlySpan<byte> data, CriFsBinder awbBinder, ArgString awbPath){
-			fixed(byte* ptr = data)
+		public static unsafe CriAtomExAcb LoadAcbData(ReadOnlySpan<byte> data, CriFsBinder awbBinder, ArgString awbPath)
+		{
+			fixed (byte* ptr = data)
 				return LoadAcbData((IntPtr)ptr, data.Length, awbBinder, awbPath);
 		}
 	}
 
-	public partial class CriAtomExAsr {
+	public partial class CriAtomExAsr
+	{
 
 		unsafe class BusFilterPreCbFunc : NativeCallbackBase<BusFilterCbFunc.Arg>
 		{
@@ -44,7 +50,7 @@ namespace CriWare{
 #if !NET5_0_OR_GREATER
 			static BusFilterCbFunc.NativeDelegate callbackDelegate = null;
 #endif
-			internal static IntPtr CallbackPointer => 
+			internal static IntPtr CallbackPointer =>
 #if !NET5_0_OR_GREATER
 				Marshal.GetFunctionPointerForDelegate(callbackDelegate = CallbackFunc);
 #else
@@ -52,7 +58,8 @@ namespace CriWare{
 #endif
 
 			internal BusFilterPreCbFunc(Action<IntPtr, IntPtr> setFunction) :
-				base(setFunction, CallbackPointer){ }
+				base(setFunction, CallbackPointer)
+			{ }
 		}
 
 		unsafe class BusFilterPostCbFunc : NativeCallbackBase<BusFilterCbFunc.Arg>
@@ -68,39 +75,43 @@ namespace CriWare{
 #if !NET5_0_OR_GREATER
 			static BusFilterCbFunc.NativeDelegate callbackDelegate = null;
 #endif
-			internal static IntPtr CallbackPointer => 
+			internal static IntPtr CallbackPointer =>
 #if !NET5_0_OR_GREATER
 				Marshal.GetFunctionPointerForDelegate(callbackDelegate = CallbackFunc);
 #else
 				(IntPtr)(delegate*unmanaged[Cdecl]<IntPtr, CriAtom.PcmFormat, Int32, Int32, IntPtr*, void>)&CallbackFunc;
 #endif
 			internal BusFilterPostCbFunc(Action<IntPtr, IntPtr> setFunction) :
-				base(setFunction, CallbackPointer){ }
+				base(setFunction, CallbackPointer)
+			{ }
 		}
 
 		/// <summary>
 		/// バスフィルターコールバックオブジェクト
 		/// </summary>
-		public class BusFilterCbSet {
+		public class BusFilterCbSet
+		{
 			Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc;
 			ArgString busName;
 			BusFilterPreCbFunc _pre;
 			/// <summary>エフェクト処理前コールバック</summary>
-			public unsafe NativeCallbackBase<BusFilterCbFunc.Arg> Pre => 
-				_pre ?? (_pre = new BusFilterPreCbFunc((_, obj) => setFunc(busName, BusFilterPreCbFunc.CallbackPointer, BusFilterPostCbFunc.CallbackPointer, obj)));
+			public unsafe NativeCallbackBase<BusFilterCbFunc.Arg> Pre =>
+				_pre ?? (_pre = new BusFilterPreCbFunc((func, obj) => setFunc(busName, func == default ? default : BusFilterPreCbFunc.CallbackPointer, func == default ? default : BusFilterPostCbFunc.CallbackPointer, obj)));
 			BusFilterPostCbFunc _post;
 			/// <summary>エフェクト処理後コールバック</summary>
 			public unsafe NativeCallbackBase<BusFilterCbFunc.Arg> Post =>
-				_post ?? (_post = new BusFilterPostCbFunc((_, obj) => setFunc(busName, BusFilterPreCbFunc.CallbackPointer, BusFilterPostCbFunc.CallbackPointer, obj)));
+				_post ?? (_post = new BusFilterPostCbFunc((func, obj) => setFunc(busName, func == default ? default : BusFilterPreCbFunc.CallbackPointer, func == default ? default : BusFilterPostCbFunc.CallbackPointer, obj)));
 
-			internal BusFilterCbSet(Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc, ArgString busName){
+			internal BusFilterCbSet(Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc, ArgString busName)
+			{
 				this.setFunc = setFunc;
 				this.busName = busName;
 			}
 		}
 
 		/// <summary>バスフィルターコールバックオブジェクトリスト</summary>
-		public class BusFilterCbList {
+		public class BusFilterCbList
+		{
 			Dictionary<string, BusFilterCbSet> instances = new Dictionary<string, BusFilterCbSet>();
 
 			/// <summary>
@@ -108,14 +119,19 @@ namespace CriWare{
 			/// </summary>
 			/// <param name="busName">バス名</param>
 			/// <returns>バスフィルターコールバックオブジェクト</returns>
-			public BusFilterCbSet this[string busName]{get{
-				if(!instances.ContainsKey(busName))
-					instances.Add(busName, new BusFilterCbSet(setFunc, busName));
-				return instances[busName];
-			}}
+			public BusFilterCbSet this[string busName]
+			{
+				get
+				{
+					if (!instances.ContainsKey(busName))
+						instances.Add(busName, new BusFilterCbSet(setFunc, busName));
+					return instances[busName];
+				}
+			}
 
 			Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc;
-			internal BusFilterCbList(Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc){
+			internal BusFilterCbList(Action<ArgString, IntPtr, IntPtr, IntPtr> setFunc)
+			{
 				this.setFunc = setFunc;
 			}
 		}
@@ -141,7 +157,8 @@ namespace CriWare{
 		}
 	}
 
-	public partial class CriAtomExAsrRack {
+	public partial class CriAtomExAsrRack
+	{
 		CriAtomExAsr.BusFilterCbList _busFilterCbList;
 		/// <inheritdoc cref="CriAtomExAsr.BusFilterCallbackByName"/>
 		public CriAtomExAsr.BusFilterCbList BusFilterCallbackByName => _busFilterCbList ?? (_busFilterCbList = new CriAtomExAsr.BusFilterCbList(this.SetBusFilterCallbackByNameInternal));
@@ -155,14 +172,15 @@ namespace CriWare{
 		/// <summary>
 		/// デフォルトASRラック
 		/// </summary>
-		public static CriAtomExAsrRack Default {get;} = new CriAtomExAsrRack(CriAtomExAsr.RackDefaultId);
+		public static CriAtomExAsrRack Default { get; } = new CriAtomExAsrRack(CriAtomExAsr.RackDefaultId);
 	}
 
-	public partial struct CriAtomExPlayback {
+	public partial struct CriAtomExPlayback
+	{
 		/// <summary>
 		/// 無効なプレイバック
 		/// </summary>
-		public static CriAtomExPlayback Invalid {get;} = new CriAtomExPlayback(CriAtomEx.InvalidPlaybackId);
+		public static CriAtomExPlayback Invalid { get; } = new CriAtomExPlayback(CriAtomEx.InvalidPlaybackId);
 	}
 }
 

@@ -23,6 +23,26 @@ namespace CriWare
 	/// <seealso cref="CriAtomEx3dSourceList.CriAtomEx3dSourceList"/>
 	public partial class CriAtomEx3dSourceList : IDisposable
 	{
+		/// <summary>3D音源ハンドルリストの再生における音量調整方式の設定 </summary>
+		/// <param name="volumeAdjustmentType">音量調整方式 </param>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 3D音源オブジェクトリストを用いたマルチポジショニング再生における音量調整方式を設定します。 
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 本関数は再生中のAtomExプレーヤーに取り付けられている3D音源オブジェクトリストに対しても使用可能です。 
+		/// </para>
+		/// <nativeinfo declaration="void criAtomEx3dSourceList_SetVolumeAdjustmentType(CriAtomEx3dSourceListHn ex_3d_source_list, CriAtomEx3dSourceListVolumeAdjustmentType volume_adjustment_type)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx3dSourceList"/>
+		/// <seealso cref="CriAtomEx3dSourceList.VolumeAdjustmentType"/>
+		public void SetVolumeAdjustmentType(CriAtomEx3dSourceList.VolumeAdjustmentType volumeAdjustmentType)
+		{
+			NativeMethods.criAtomEx3dSourceList_SetVolumeAdjustmentType(NativeHandle, volumeAdjustmentType);
+		}
+
 		/// <summary>3D音源ハンドルリスト作成用コンフィグ構造体にデフォルト値をセット </summary>
 		/// <param name="pConfig">3D音源ハンドルリスト作成用コンフィグ構造体へのポインタ </param>
 		/// <remarks>
@@ -231,6 +251,33 @@ namespace CriWare
 			NativeMethods.criAtomEx3dSourceList_RemoveAll(NativeHandle);
 		}
 
+		/// <summary>3D音源リストの音量調整方式 </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 3D音源リストを用いてマルチポジショニング再生を行う際の音量調整タイプの定義です。
+		/// </para>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx3dSourceList.SetVolumeAdjustmentType"/>
+		public enum VolumeAdjustmentType
+		{
+			/// <summary>設定無し </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// 音量調整を行いません。 
+			/// </para>
+			/// </remarks>
+			None = 0,
+			/// <summary>最大音量音源基準 </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// 音源リスト内で最も音量の大きい音源が単独で再生されたときの音量を基準に、そのリストに含まれる音源の再生音量を減少させます。 
+			/// </para>
+			/// </remarks>
+			LoudestSourceBaseline = 1,
+		}
 		/// <summary>ネイティブハンドル</summary>
 
 		public NativeHandleIntPtr NativeHandle { get; }

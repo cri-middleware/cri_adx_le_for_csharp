@@ -31,14 +31,6 @@ namespace CriWare
 		internal static extern void criAtom_SetThreadAffinityMask_PC(IntPtr mask);
 [DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 		internal static extern IntPtr criAtom_GetThreadAffinityMask_PC();
-[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-		internal static extern Int32 criAtom_CalculateStartParallelMixerWorkSize(UInt32 numSubMixers);
-[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-		internal static extern void criAtom_StartParallelMixer(UInt32 numSubMixers, IntPtr work, Int32 workSize);
-[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-		internal static extern void criAtom_FinishParallelMixer();
-[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-		internal static extern NativeBool criAtom_IsDuringParallelMixer();
 #else
 			internal static Int32 criAtom_CalculateWorkSize_PC(CriAtom.ConfigPC* config) { return default(Int32); }
 			internal static void criAtom_Initialize_PC(CriAtom.ConfigPC* config, IntPtr work, Int32 workSize) { }
@@ -47,10 +39,6 @@ namespace CriWare
 			internal static int criAtom_GetThreadPriority_PC() { return default(int); }
 			internal static void criAtom_SetThreadAffinityMask_PC(IntPtr mask) { }
 			internal static IntPtr criAtom_GetThreadAffinityMask_PC() { return default(IntPtr); }
-			internal static Int32 criAtom_CalculateStartParallelMixerWorkSize(UInt32 numSubMixers) { return default(Int32); }
-			internal static void criAtom_StartParallelMixer(UInt32 numSubMixers, IntPtr work, Int32 workSize) { }
-			internal static void criAtom_FinishParallelMixer() { }
-			internal static NativeBool criAtom_IsDuringParallelMixer() { return default(NativeBool); }
 #endif
 		}
 	}

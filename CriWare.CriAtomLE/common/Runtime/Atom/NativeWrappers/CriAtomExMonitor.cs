@@ -9,6 +9,7 @@ using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Threading;
 using CriWare.InteropHelpers;
+using System.Xml.Serialization;
 
 namespace CriWare
 {
@@ -83,6 +84,7 @@ namespace CriWare
 		/// <seealso cref="CriAtomExMonitor.Initialize"/>
 		/// <seealso cref="CriAtomExMonitor.SetDefaultConfig"/>
 		[Serializable]
+		[System.Xml.Serialization.XmlType(TypeName = "CriAtomExMonitorConfig")]
 		public unsafe partial struct Config
 		{
 			/// <summary>インゲームプレビュー用管理リソースの最大値 </summary>
@@ -114,6 +116,7 @@ namespace CriWare
 			///  特に指定がない場合は使用しません。
 			/// </para>
 			/// </remarks>
+			[XmlIgnore]
 			public IntPtr additionalBuffer;
 
 			/// <summary>追加バッファサイズ </summary>
@@ -146,6 +149,10 @@ namespace CriWare
 		/// モニター機能を初期化します。
 		///  モニター機能を利用するには、必ずこの関数を実行する必要があります。
 		///  （モニター機能は、本関数を実行後、 <see cref="CriAtomExMonitor.Finalize"/> 関数を実行するまでの間、 利用可能です。）
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// モニター機能の有効化中に読み込んだACFファイル、ACBファイルは、インゲームプレビューに用いることが可能となります。 インゲームプレビューを行う場合、本関数の実行後にACFファイルを登録してください。
 		///  本関数の呼び出しは、<see cref="CriAtomEx.Initialize"/> 関数実行後 <see cref="CriAtomEx.Finalize"/> 関数を実行するまでの間に 行うようにしてください。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomExMonitor_Initialize(const CriAtomExMonitorConfig *config, void *work, CriSint32 work_size)"/>
@@ -186,7 +193,7 @@ namespace CriWare
 		/// 注意:
 		/// <see cref="CriAtomExMonitor.Initialize"/> 関数実行前に本関数を実行することはできません。
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExMonitor_GetServerIpString(void)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExMonitor_GetServerIpString(void)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExMonitor.Initialize"/>
 		/// <seealso cref="CriAtomExMonitor.GetClientIpString"/>
@@ -205,7 +212,7 @@ namespace CriWare
 		/// 注意:
 		/// <see cref="CriAtomExMonitor.Initialize"/> 関数実行前に本関数を実行することはできません。
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExMonitor_GetClientIpString(void)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExMonitor_GetClientIpString(void)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExMonitor.Initialize"/>
 		/// <seealso cref="CriAtomExMonitor.GetServerIpString"/>
