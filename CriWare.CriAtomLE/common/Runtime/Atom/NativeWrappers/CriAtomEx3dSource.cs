@@ -24,6 +24,36 @@ namespace CriWare
 	/// <seealso cref="CriAtomEx3dSource.CriAtomEx3dSource"/>
 	public partial class CriAtomEx3dSource : IDisposable, Interfaces.IPositionable
 	{
+		/// <summary>3D音源の直方体形状パラメーター設定 </summary>
+		/// <param name="cuboidExtent">直方体形状パラメーター </param>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 指定した3D音源に対し、直方体の音源形状パラメーターを設定します。
+		///  直方体形状の中心は、 <see cref="CriAtomEx3dSource.SetPosition"/> 関数で設定された3D音源の位置になります。
+		///  また、直方体形状の姿勢は <see cref="CriAtomEx3dSource.SetOrientation"/> 関数で設定された3D音源の向きに応じて回転し、 奥行き方向の辺は前方ベクトル、高さ方向の辺は上方ベクトルと平行になるように配置されます。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 指定した直方体形状パラメーターにおいてすべての辺の長さが 0.0f の場合、直方体形状機能が無効化され、3D音源は点音源として扱われます。
+		///  cuboid_extent に null を指定した場合も同様に、直方体形状機能が無効化され、3D音源は点音源として扱われます。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// 設定したパラメーターを実際に適用するには、<see cref="CriAtomEx3dSource.Update"/> 関数を呼び出す必要があります。
+		/// </para>
+		/// <nativeinfo declaration="void criAtomEx3dSource_SetCuboidExtent(CriAtomEx3dSourceHn ex_3d_source, CriAtomEx3dSourceCuboidExtent *cuboid_extent)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx3dSource"/>
+		/// <seealso cref="CriAtomEx3dSource.CuboidExtent"/>
+		/// <seealso cref="CriAtomEx3dSource.SetPosition"/>
+		/// <seealso cref="CriAtomEx3dSource.SetOrientation"/>
+		public unsafe void SetCuboidExtent(in CriAtomEx3dSource.CuboidExtent cuboidExtent)
+		{
+			fixed (CriAtomEx3dSource.CuboidExtent* cuboidExtentPtr = &cuboidExtent)
+				NativeMethods.criAtomEx3dSource_SetCuboidExtent(NativeHandle, cuboidExtentPtr);
+		}
+
 		/// <summary>3D音源の位置のランダム化に関するコンフィグ構造体にデフォルト値をセット </summary>
 		/// <param name="pConfig">3D音源の位置のランダム化に関するコンフィグ構造体へのポインタ </param>
 		/// <remarks>
@@ -356,8 +386,9 @@ namespace CriWare
 		/// 3D音源の向きを設定します。
 		///  本関数で設定した向きは、サウンドコーンの向きとして設定されます。
 		///  サウンドコーンは、音源から音が発生する方向を表し、音の指向性の表現に使用されます。
-		///  サウンドコーンの向きは、3次元ベクトルで指定します。設定された向きベクトルは、ライブラリ内部で正規化して使用されます。
-		///  データ側にはサウンドコーンの向きは設定できないため、常に本関数での設定値が使用されます。
+		///  また、3D音源の向きは直方体形状機能における回転姿勢にも適用されます。
+		///  3D音源の向きは、3次元ベクトルで指定します。設定された向きベクトルは、ライブラリ内部で正規化して使用されます。
+		///  データ側には3D音源の向きは設定できないため、常に本関数での設定値が使用されます。
 		///  デフォルト値は以下のとおりです。
 		/// <list type="bullet">
 		/// <item><description>前方ベクトル：(0.0f, 0.0f, 1.0f)</description></item>
@@ -405,16 +436,9 @@ namespace CriWare
 		/// <item><description>アウトサイドボリューム：0.0f</description></item>
 		/// </list>
 		/// </para>
-		/// <list>
-		/// <list type="bullet">
-		/// <item><description>インサイドアングル：加算</description></item>
-		/// <item><description>アウトサイドアングル：加算</description></item>
-		/// <item><description>アウトサイドボリューム：乗算</description></item>
-		/// </list>
-		/// </list>
 		/// <para>
 		/// デフォルト値は、<see cref="CriAtomEx3dSource.ChangeDefaultConeParameter"/> 関数にて変更可能です。
-		///  データ側に当該パラメーターが設定されている場合に本関数を呼び出すと、以下のように適用されます。
+		///  データ側に当該パラメーターが設定されている場合に本関数を呼び出すと、データ側の値を上書き（無視）して適用されます。
 		/// </para>
 		/// <nativeinfo declaration="void criAtomEx3dSource_SetConeParameter(CriAtomEx3dSourceHn ex_3d_source, CriFloat32 inside_angle, CriFloat32 outside_angle, CriFloat32 outside_volume)"/>
 		/// </remarks>
@@ -624,7 +648,7 @@ namespace CriWare
 		///  0.0fを指定した場合、音声はミュートされます（無音になります）。
 		///  ライブラリ初期化時のデフォルト値は1.0fです。
 		///  デフォルト値は、<see cref="CriAtomEx3dSource.ChangeDefaultVolume"/> 関数にて変更可能です。
-		///  データ側に当該パラメーターが設定されている場合に本関数を呼び出すと、データ側の値と乗算して適用されます。 
+		///  データ側に当該パラメーターが設定されている場合に本関数を呼び出すと、データ側の値を上書き（無視）して適用されます。 
 		/// </para>
 		/// <para>
 		/// 注意:
@@ -1295,6 +1319,86 @@ namespace CriWare
 			/// </remarks>
 			public CriAtomEx.Vector offsetPos;
 
+		}
+		/// <summary>3D音源の直方体形状パラメーター構造体 </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 本構造体は、3D音源に対して直方体形状を設定する際の 各辺（幅・高さ・奥行き）の長さを指定するためのパラメーターです。
+		/// <see cref="CriAtomEx3dSource.SetCuboidExtent"/> 関数に渡して使用します。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// すべての辺の長さが 0.0f の場合、直方体形状は無効化され、3D音源は点音源として扱われます。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// 各パラメーターには 0.0f 以上の数値を指定してください。
+		///  将来的にメンバが増える可能性があるため、使用前に必ず構造体をゼロクリアしてください。
+		///  （構造体のメンバに不定値が入らないようご注意ください。） 
+		/// </para>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx3dSource.SetCuboidExtent"/>
+		public unsafe partial struct CuboidExtent
+		{
+			/// <summary></summary>
+			/// <remarks>
+			/// <para>横幅 </para>
+			/// </remarks>
+			public Single width;
+
+			/// <summary></summary>
+			/// <remarks>
+			/// <para>高さ </para>
+			/// </remarks>
+			public Single height;
+
+			/// <summary></summary>
+			/// <remarks>
+			/// <para>奥行き </para>
+			/// </remarks>
+			public Single depth;
+
+		}
+		/// <summary>3D音源再生位置更新タイプ </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// 3Dポジショニング再生中に3D音源の位置が更新された場合の再生位置の振る舞いを設定するためのデータ型です。
+		/// <see cref="CriAtomExPlayer.Set3dSourcePlaybackPositionUpdateType"/> 関数で利用します。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 本パラメータは波形データの再生開始時に適用されます。波形データの再生途中に変更された場合は反映されません。
+		/// </para>
+		/// </remarks>
+		/// <seealso cref="CriAtomExPlayer.Set3dSourcePlaybackPositionUpdateType"/>
+		public enum PlaybackPositionUpdateType
+		{
+			/// <summary>デフォルト値 </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// 再生位置更新タイプを設定しません。 ツール側で設定した値が適用されます。 
+			/// </para>
+			/// </remarks>
+			Default = -1,
+			/// <summary>音源位置に追従 </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// 再生位置が3D音源の位置更新を反映します。 
+			/// </para>
+			/// </remarks>
+			Follow = 0,
+			/// <summary>再生時に固定 </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// 再生位置を再生開始時の3D音源位置に固定します。 
+			/// </para>
+			/// </remarks>
+			Fixed = 1,
 		}
 		/// <summary>ネイティブハンドル</summary>
 

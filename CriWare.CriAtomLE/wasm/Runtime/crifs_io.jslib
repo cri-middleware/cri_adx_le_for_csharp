@@ -64,7 +64,15 @@ var LibraryCriFsIo = {
                 const fileSize = parseInt(response.headers.get("Content-Length") || "-1");
                 const eTag = response.headers.get("ETag");
                 const data = head ? null : await response.arrayBuffer();
-                
+
+                // If we requested a range but server returned full content (200 instead of 206),
+                // extract the requested range from the full data
+                if (data && range && response.status === 200) {
+                    const start = range.offset;
+                    const end = Math.min(range.offset + range.size, data.byteLength);
+                    return { fileSize: data.byteLength, eTag, data: data.slice(start, end) };
+                }
+
                 return { fileSize, eTag, data };
             } catch (error) {
                 console.error(`Error fetching ${filePath}:`, error);
@@ -84,16 +92,23 @@ var LibraryCriFsIo = {
         getRelativePath: function(url, subpathToRemove) {
             // Skip if not in WeChat environment
             if (typeof wx === 'undefined') return null;
-            
+
             try {
-                const parsedUrl = new URL(url);
-                let relativePath = parsedUrl.pathname.replace(/^\/+/, '');
-                
+                // Extract pathname without URL constructor (not available in WeChat)
+                var relativePath;
+                var protoIdx = url.indexOf('://');
+                if (protoIdx !== -1) {
+                    var pathStart = url.indexOf('/', protoIdx + 3);
+                    relativePath = pathStart !== -1 ? url.substring(pathStart + 1) : '';
+                } else {
+                    relativePath = url.replace(/^\/+/, '');
+                }
+
                 // Remove specified subpath if present
                 if (relativePath.startsWith(subpathToRemove)) {
                     relativePath = relativePath.substring(subpathToRemove.length);
                 }
-                
+
                 return relativePath.replace(/^\/+/, '');
             } catch (e) {
                 console.error("Invalid URL:", e);
@@ -107,16 +122,16 @@ var LibraryCriFsIo = {
          * @returns {Object} File info object
          */
         initFileInfo: function(filePath) {
-            if (!(filePath in this.fileList)) {
-                this.fileList[filePath] = {
+            if (!(filePath in CriFsIo.fileList)) {
+                CriFsIo.fileList[filePath] = {
                     fileSize: -1,
                     data: null,
-                    status: this.STATUS.INITIALIZED,
+                    status: CriFsIo.STATUS.INITIALIZED,
                     handleList: {},
                     eTag: null
                 };
             }
-            return this.fileList[filePath];
+            return CriFsIo.fileList[filePath];
         },
         
         /*----------------------------------------------------------------------
@@ -129,12 +144,12 @@ var LibraryCriFsIo = {
          */
         loadWeChat: function(filePath, fileInfo) {
             // Initialize file system manager if needed
-            if (this.fsManager === null) {
-                this.fsManager = wx.getFileSystemManager();
+            if (CriFsIo.fsManager === null) {
+                CriFsIo.fsManager = wx['getFileSystemManager']();
             }
             
             // Skip if already loading
-            if (fileInfo.status === this.STATUS.LOADING) {
+            if (fileInfo.status === CriFsIo.STATUS.LOADING) {
                 return;
             }
             
@@ -143,16 +158,16 @@ var LibraryCriFsIo = {
                 return;
             }
             
-            fileInfo.status = this.STATUS.LOADING;
+            fileInfo.status = CriFsIo.STATUS.LOADING;
             
             const isLocalhost = filePath.includes('localhost') || filePath.includes('127.0.0.1');
             
             if (isLocalhost) {
                 // Handle local file
-                this.loadLocalFileWeChat(filePath, fileInfo);
+                CriFsIo.loadLocalFileWeChat(filePath, fileInfo);
             } else {
                 // Handle remote file
-                this.loadRemoteFileWeChat(filePath, fileInfo);
+                CriFsIo.loadRemoteFileWeChat(filePath, fileInfo);
             }
         },
         
@@ -162,21 +177,21 @@ var LibraryCriFsIo = {
          * @param {Object} fileInfo - File info object
          */
         loadLocalFileWeChat: function(filePath, fileInfo) {
-            const absoluteFilePath = this.getRelativePath(filePath, "game/");
-            
-            this.fsManager.readFile({
-                filePath: absoluteFilePath,
-                success: (result) => {
-                    fileInfo.fileSize = result.data.byteLength;
-                    fileInfo.data = result.data;
+            const absoluteFilePath = CriFsIo.getRelativePath(filePath, "game/");
+
+            CriFsIo.fsManager['readFile']({
+                'filePath': absoluteFilePath,
+                'success': (result) => {
+                    fileInfo.fileSize = result['data']['byteLength'];
+                    fileInfo.data = result['data'];
                 },
-                fail: (result) => {
+                'fail': (result) => {
                     console.error(`Error loading local file ${filePath}:`, result);
                     fileInfo.fileSize = -1;
                     fileInfo.data = null;
                 },
-                complete: () => {
-                    fileInfo.status = this.STATUS.COMPLETED;
+                'complete': () => {
+                    fileInfo.status = CriFsIo.STATUS.COMPLETED;
                 }
             });
         },
@@ -187,38 +202,38 @@ var LibraryCriFsIo = {
          * @param {Object} fileInfo - File info object
          */
         loadRemoteFileWeChat: function(filePath, fileInfo) {
-            wx.downloadFile({
-                url: filePath,
-                success: (res) => {
-                    if (res.statusCode === 200) {
+            wx['downloadFile']({
+                'url': filePath,
+                'success': (res) => {
+                    if (res['statusCode'] === 200) {
                         // Read the downloaded file
-                        this.fsManager.readFile({
-                            filePath: res.tempFilePath,
-                            success: (result) => {
-                                fileInfo.fileSize = result.data.byteLength;
-                                fileInfo.data = result.data;
+                        CriFsIo.fsManager['readFile']({
+                            'filePath': res['tempFilePath'],
+                            'success': (result) => {
+                                fileInfo.fileSize = result['data']['byteLength'];
+                                fileInfo.data = result['data'];
                             },
-                            fail: (result) => {
+                            'fail': (result) => {
                                 console.error(`Error reading downloaded file ${filePath}:`, result);
                                 fileInfo.fileSize = -1;
                                 fileInfo.data = null;
                             },
-                            complete: () => {
-                                fileInfo.status = this.STATUS.COMPLETED;
+                            'complete': () => {
+                                fileInfo.status = CriFsIo.STATUS.COMPLETED;
                             }
                         });
                     } else {
-                        console.error(`Download failed for ${filePath}. Status code: ${res.statusCode}`);
+                        console.error(`Download failed for ${filePath}. Status code: ${res['statusCode']}`);
                         fileInfo.fileSize = -1;
                         fileInfo.data = null;
-                        fileInfo.status = this.STATUS.COMPLETED;
+                        fileInfo.status = CriFsIo.STATUS.COMPLETED;
                     }
                 },
-                fail: (error) => {
+                'fail': (error) => {
                     console.error(`Error downloading file ${filePath}:`, error);
                     fileInfo.fileSize = -1;
                     fileInfo.data = null;
-                    fileInfo.status = this.STATUS.COMPLETED;
+                    fileInfo.status = CriFsIo.STATUS.COMPLETED;
                 }
             });
         },
@@ -233,7 +248,7 @@ var LibraryCriFsIo = {
          */
         loadBrowser: async function(filePath, fileInfo) {
             // Skip if already loading
-            if (fileInfo.status === this.STATUS.LOADING) {
+            if (fileInfo.status === CriFsIo.STATUS.LOADING) {
                 return;
             }
             
@@ -243,10 +258,10 @@ var LibraryCriFsIo = {
             }
             
             try {
-                fileInfo.status = this.STATUS.LOADING;
+                fileInfo.status = CriFsIo.STATUS.LOADING;
                 
                 // Fetch file metadata (HEAD request)
-                const { fileSize, eTag } = await this.fetchFile(filePath, true);
+                const { fileSize, eTag } = await CriFsIo.fetchFile(filePath, true);
                 
                 fileInfo.fileSize = fileSize;
                 fileInfo.eTag = eTag;
@@ -255,7 +270,7 @@ var LibraryCriFsIo = {
                 console.error(`Error loading ${filePath}:`, error);
                 fileInfo.fileSize = -1;
             } finally {
-                fileInfo.status = this.STATUS.COMPLETED;
+                fileInfo.status = CriFsIo.STATUS.COMPLETED;
             }
         },
         
@@ -267,14 +282,14 @@ var LibraryCriFsIo = {
          * @param {string} filePath - Path of the file to load
          */
         load: function(filePath) {
-            const fileInfo = this.initFileInfo(filePath);
+            const fileInfo = CriFsIo.initFileInfo(filePath);
             
             if (typeof wx !== 'undefined') {
                 // WeChat environment
-                this.loadWeChat(filePath, fileInfo);
+                CriFsIo.loadWeChat(filePath, fileInfo);
             } else {
                 // Browser environment
-                this.loadBrowser(filePath, fileInfo);
+                CriFsIo.loadBrowser(filePath, fileInfo);
             }
         },
         
@@ -284,11 +299,11 @@ var LibraryCriFsIo = {
          * @returns {boolean} true if loaded
          */
         isLoaded: function(filePath) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 return false;
             }
-            const fileInfo = this.fileList[filePath];
-            return fileInfo.status === this.STATUS.COMPLETED;
+            const fileInfo = CriFsIo.fileList[filePath];
+            return fileInfo.status === CriFsIo.STATUS.COMPLETED;
         },
         
         /**
@@ -297,10 +312,10 @@ var LibraryCriFsIo = {
          * @returns {number} File size in bytes or -1 if not available
          */
         getFileSize: function(filePath) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 return -1;
             }
-            const fileInfo = this.fileList[filePath];
+            const fileInfo = CriFsIo.fileList[filePath];
             return fileInfo.fileSize;
         },
         
@@ -313,11 +328,11 @@ var LibraryCriFsIo = {
          * @param {number} pointer - Memory pointer to write data
          */
         read: function(handle, filePath, offset, length, pointer) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 throw new Error(`File ${filePath} not found in fileList`);
             }
             
-            const fileInfo = this.fileList[filePath];
+            const fileInfo = CriFsIo.fileList[filePath];
             
             // Initialize or get request handle
             let requestHandle = fileInfo.handleList[handle];
@@ -335,10 +350,10 @@ var LibraryCriFsIo = {
             
             if (typeof wx !== 'undefined') {
                 // WeChat: Read from memory
-                this.readFromMemory(fileInfo.data, offset, length, pointer, requestHandle);
+                CriFsIo.readFromMemory(fileInfo.data, offset, length, pointer, requestHandle);
             } else {
                 // Browser: Read asynchronously
-                this.readAsync(filePath, fileInfo, offset, length, pointer, requestHandle);
+                CriFsIo.readAsync(filePath, fileInfo, offset, length, pointer, requestHandle);
             }
         },
         
@@ -376,7 +391,7 @@ var LibraryCriFsIo = {
         readAsync: async function(filePath, fileInfo, offset, length, pointer, requestHandle) {
             try {
                 // Fetch data with range request
-                const response = await this.fetchFile(filePath, false, { offset, size: length });
+                const response = await CriFsIo.fetchFile(filePath, false, { offset, size: length });
                 
                 if (response.data) {
                     requestHandle.readSize = Math.min(length, response.data.byteLength);
@@ -402,11 +417,11 @@ var LibraryCriFsIo = {
          * @returns {boolean} true if completed
          */
         isReadCompleted: function(handle, filePath) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 return false;
             }
             
-            const fileInfo = this.fileList[filePath];
+            const fileInfo = CriFsIo.fileList[filePath];
             const requestHandle = fileInfo.handleList[handle];
             
             return requestHandle ? requestHandle.isCompleted : false;
@@ -419,11 +434,11 @@ var LibraryCriFsIo = {
          * @returns {number} Bytes read or -1 on error
          */
         getReadSize: function(handle, filePath) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 return -1;
             }
             
-            const fileInfo = this.fileList[filePath];
+            const fileInfo = CriFsIo.fileList[filePath];
             const requestHandle = fileInfo.handleList[handle];
             
             return requestHandle ? requestHandle.readSize : -1;
@@ -435,15 +450,14 @@ var LibraryCriFsIo = {
          * @param {string} filePath - Path of the file
          */
         unload: function(handle, filePath) {
-            if (!(filePath in this.fileList)) {
+            if (!(filePath in CriFsIo.fileList)) {
                 return;
             }
             
-            const fileInfo = this.fileList[filePath];
+            const fileInfo = CriFsIo.fileList[filePath];
             delete fileInfo.handleList[handle];
         }
     },
-    
     /*==========================================================================
      * External C/C++ Interface Functions
      * These are called from C/C++ code via Emscripten

@@ -150,7 +150,7 @@ namespace CriWare
 		/// ASRラックにアタッチされている DSP バス設定の名前が取得できます。
 		///  本関数を実行するには、あらかじめ::criAtomEx_RegisterAcfConfig 関数でACF情報を 登録しておく必要があります
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAsrRack_GetAttachedDspBusSettingName(CriAtomExAsrRackId rack_id)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAsrRack_GetAttachedDspBusSettingName(CriAtomExAsrRackId rack_id)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExAsrRack.AttachDspBusSetting"/>
 		/// <seealso cref="CriAtomExAsrRack.DetachDspBusSetting"/>
@@ -871,7 +871,7 @@ namespace CriWare
 		/// 説明:
 		/// ASRラックIDを指定して適用中のDSPバススナップショット名を取得します。 スナップショットが適用されていない場合はCRI_NULLが返ります。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAsrRack_GetAppliedDspBusSnapshotName(CriAtomExAsrRackId rack_id)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAsrRack_GetAppliedDspBusSnapshotName(CriAtomExAsrRackId rack_id)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExAsrRack.ApplyDspBusSnapshot"/>
 		public NativeString GetAppliedDspBusSnapshotName()

@@ -16,8 +16,6 @@ namespace CriWare
 			public int size;
 			public int id;
 			public IntPtr handle;
-			public IntPtr data;
-			public Int64 data_size;
 #pragma warning restore CS0649
 		}
 
@@ -29,16 +27,12 @@ namespace CriWare
 			{
 				if ((nint)current == 0)
 					return 0;
-				if (((nint)current <= handle && handle < (nint)current + current->size) ||
-					((nint)current->data <= handle && handle < (nint)current->data + current->data_size))
-				{
-					if (current->handle == (nint)0)
-						current->handle = handle;
+				if ((nint)current <= handle && handle < (nint)current + current->size)
 					return (nint)current;
-				}
 				return GetMemory(current->next, handle);
 			}
 
+			using var _ = new LockScope(default);
 			if (dummyRoot == null)
 				dummyRoot = NativeMethods.criNativeAllocator_GetRoot();
 			return GetMemory(dummyRoot->next, handle);
@@ -53,6 +47,7 @@ namespace CriWare
 				return GetMemory(current->next, memory);
 			}
 
+			using var _ = new LockScope(default);
 			if (dummyRoot == null)
 				dummyRoot = NativeMethods.criNativeAllocator_GetRoot();
 			return GetMemory(dummyRoot->next, memory) != 0;
@@ -68,31 +63,19 @@ namespace CriWare
 		/// <exclude/>
 		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 		public static bool IsOwnerless(nint memory) => GetHandle(memory) == (IntPtr)1;
-		/// <exclude/>
-		[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-		public ref struct BindDataSectionScope
+		ref struct LockScope
 		{
-			nint data;
-			Int64 size;
-			MemoryInfo* first;
 			/// <exclude/>
 			[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-			public BindDataSectionScope(nint data, Int64 size, bool skipAllocationCheck = false)
+			public LockScope(bool _)
 			{
-				this.data = data;
-				this.size = size;
-				this.first = skipAllocationCheck ? default : NativeMethods.criNativeAllocator_GetRoot()->next;
+				NativeMethods.criNativeAllocator_Lock();
 			}
 			/// <exclude/>
 			[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 			public void Dispose()
 			{
-				var root = NativeMethods.criNativeAllocator_GetRoot();
-				if (first != default)
-					if (root->next->next != first)
-						throw new Exception("Unexpected allocation while binding data.");
-				root->next->data = data;
-				root->next->data_size = size;
+				NativeMethods.criNativeAllocator_Unlock();
 			}
 		}
 
@@ -100,6 +83,8 @@ namespace CriWare
 		public unsafe static delegate* unmanaged[Cdecl]<nint, UInt32, nint> GetAllocateFunc() => (delegate* unmanaged[Cdecl]<nint, UInt32, nint>)NativeMethods.criNativeAllocator_GetAllocateFunc();
 		/// <exclude/>
 		public unsafe static delegate* unmanaged[Cdecl]<nint, nint, void> GetFreeFunc() => (delegate* unmanaged[Cdecl]<nint, nint, void>)NativeMethods.criNativeAllocator_GetFreeFunc();
+		/// <exclude/>
+		public unsafe static delegate* unmanaged[Cdecl]<nint, nint, UInt32, nint> GetReallocFunc() => (delegate* unmanaged[Cdecl]<nint, nint, UInt32, nint>)NativeMethods.criNativeAllocator_GetReallocFunc();
 
 		static class NativeMethods
 		{
@@ -108,7 +93,13 @@ namespace CriWare
 			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
 			internal static extern IntPtr criNativeAllocator_GetAllocateFunc();
 			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
+			internal static extern IntPtr criNativeAllocator_GetReallocFunc();
+			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
 			internal static extern IntPtr criNativeAllocator_GetFreeFunc();
+			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
+			internal static extern void criNativeAllocator_Lock();
+			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
+			internal static extern void criNativeAllocator_Unlock();
 		}
 	}
 }

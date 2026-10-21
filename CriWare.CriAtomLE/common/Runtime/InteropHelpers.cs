@@ -75,6 +75,7 @@ namespace CriWare.InteropHelpers
 		/// </remarks>
 		public string ToStringCached()
 		{
+			if (pointer == default) return null;
 			if (!NativeStringCache.stringsCache.ContainsKey(pointer))
 				NativeStringCache.stringsCache.Add(pointer, ToString());
 			return NativeStringCache.stringsCache[pointer];
@@ -83,6 +84,7 @@ namespace CriWare.InteropHelpers
 		/// <inheritdoc/>
 		public override string ToString()
 		{
+			if (pointer == default) return null;
 			MemoryUtils.EnsureAccessAllowed(pointer);
 			return Marshal.PtrToStringUTF8(pointer);
 		}
@@ -244,48 +246,12 @@ namespace CriWare.InteropHelpers
 		internal static void EnsureAccessAllowed(nint memory)
 		{
 			if (memory == 0) throw new NullReferenceException();
-			if (NativeAllocator.GetContainingMemory(memory) != 0) return;
-			if (IsOnStack(memory)) return;
-			if (IsInImage(memory)) return;
+#if ((UNITY_STANDALONE_WIN && !UNITY_EDITOR) || UNITY_EDITOR_WIN || win) || ((UNITY_STANDALONE_OSX && !UNITY_EDITOR) || UNITY_EDITOR_OSX || osx)
+			if (cri_memory_utils_can_read(memory) != 0) return;
 			throw new InvalidOperationException("Referenced object is not available in this context.");
-		}
 
-		internal static bool IsOnStack(nint memory)
-		{
-#if (UNITY_STANDALONE_WIN && !UNITY_EDITOR) || UNITY_EDITOR_WIN || win
-			nint low, high;
-			GetCurrentThreadStackLimits(&low, &high);
-			return low <= memory && memory < high;
-			[DllImport("kernel32.dll")]
-			static extern void GetCurrentThreadStackLimits(nint* lowLimit, nint* highLimit);
-#elif (UNITY_STANDALONE_OSX && !UNITY_EDITOR) || UNITY_EDITOR_OSX || osx
-			var thread = pthread_self();
-			var high = pthread_get_stackaddr_np(thread);
-			return ((ulong)high - (ulong)pthread_get_stacksize_np(thread)) <= (ulong)memory && (ulong)memory < (ulong)high;
-			[DllImport("libSystem.B.dylib")]
-			static extern UIntPtr pthread_self();
-			[DllImport("libSystem.B.dylib")]
-			static extern IntPtr pthread_get_stackaddr_np(UIntPtr thread);
-			[DllImport("libSystem.B.dylib")]
-			static extern UIntPtr pthread_get_stacksize_np(UIntPtr thread);
-#else
-			return true;
-#endif
-		}
-
-		internal static bool IsInImage(nint memory)
-		{
-#if (UNITY_STANDALONE_WIN && !UNITY_EDITOR) || UNITY_EDITOR_WIN || win
-			return cri_memory_utils_is_in_image(memory) != 0;
-			[DllImport(CriBaseCSharp.LibraryName)]
-			static extern int cri_memory_utils_is_in_image(IntPtr memory);
-#elif (UNITY_STANDALONE_OSX && !UNITY_EDITOR) || UNITY_EDITOR_OSX || osx
-			var info = stackalloc nint[8];
-			return dladdr(memory, info) != 0;
-			[DllImport("libSystem.B.dylib")]
-			static extern int dladdr(IntPtr addr, nint* info);
-#else
-			return true;
+			[DllImport(CriBaseCSharp.LibraryName, CallingConvention = CriBaseCSharp.callingConvention)]
+			static extern int cri_memory_utils_can_read(IntPtr memory);
 #endif
 		}
 	}
@@ -309,7 +275,8 @@ namespace CriWare.InteropHelpers
 		/// <summary>
 		/// <see cref="Span{T}"/>へのキャスト
 		/// </summary>
-		public static unsafe implicit operator Span<T>(in InlineArray1<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray1<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 1);
 		}
@@ -326,7 +293,8 @@ namespace CriWare.InteropHelpers
 	{
 		internal T element0, element1;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray2<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray2<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 2);
 		}
@@ -338,7 +306,8 @@ namespace CriWare.InteropHelpers
 	{
 		T element0, element1, element2;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray3<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray3<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 3);
 		}
@@ -350,7 +319,8 @@ namespace CriWare.InteropHelpers
 	{
 		internal T element0, element1, element2, element3;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray4<T> array) {
+		public static unsafe implicit operator Span<T>(in InlineArray4<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 4);
 		}
@@ -363,7 +333,8 @@ namespace CriWare.InteropHelpers
 		T element0, element1, element2, element3;
 		T element4, element5, element6, element7;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray8<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray8<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 8);
 		}
@@ -378,7 +349,8 @@ namespace CriWare.InteropHelpers
 		T element8, element9, element10, element11;
 		T element12, element13, element14, element15;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray16<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray16<T> array)
+		{
 			fixed (T* ptr = &array.element0)
 				return new Span<T>(ptr, 16);
 		}
@@ -391,7 +363,8 @@ namespace CriWare.InteropHelpers
 		// 16以上ならパディング単位に揃ってるはずなので入れ子で並べる
 		internal InlineArray2<InlineArray16<T>> elements;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray32<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray32<T> array)
+		{
 			fixed (T* ptr = &array.elements.element0.element0)
 				return new Span<T>(ptr, 32);
 		}
@@ -404,7 +377,8 @@ namespace CriWare.InteropHelpers
 		// 16以上ならパディング単位に揃ってるはずなので入れ子で並べる
 		InlineArray4<InlineArray16<T>> elements;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray64<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray64<T> array)
+		{
 			fixed (T* ptr = &array.elements.element0.element0)
 				return new Span<T>(ptr, 64);
 		}
@@ -412,11 +386,13 @@ namespace CriWare.InteropHelpers
 		public T this[int index] => ((Span<T>)this)[index];
 	}
 	/// <inheritdoc cref="InlineArray1{T}"/>
-	public struct InlineArray1024<T> where T : unmanaged {
+	public struct InlineArray1024<T> where T : unmanaged
+	{
 		// 16以上ならパディング単位に揃ってるはずなので入れ子で並べる
 		InlineArray32<InlineArray32<T>> elements;
 		/// <inheritdoc cref="InlineArray1{T}.op_Implicit(in InlineArray1{T})"/>
-		public static unsafe implicit operator Span<T>(in InlineArray1024<T> array){
+		public static unsafe implicit operator Span<T>(in InlineArray1024<T> array)
+		{
 			fixed (T* ptr = &array.elements.elements.element0.element0.elements.element0.element0)
 				return new Span<T>(ptr, 1024);
 		}

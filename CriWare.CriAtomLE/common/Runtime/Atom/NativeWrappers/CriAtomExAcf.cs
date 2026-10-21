@@ -16,6 +16,32 @@ namespace CriWare
 	/// <summary>CriAtomExAcf API</summary>
 	public static partial class CriAtomExAcf
 	{
+		/// <summary>オンメモリACBデータを用いたインゲームプレビューに必要な追加のワーク領域サイズの取得 </summary>
+		/// <returns>CriSint32 追加のワーク領域サイズ </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// オンメモリACBデータを用いたインゲームプレビューに必要な追加のワーク領域サイズを取得します。
+		///  オンメモリACBデータを用いてインゲームプレビューを開始するためには、 <see cref="CriAtomExAcb.LoadAcbData"/> 関数に渡す ACB データの末尾に、本関数で取得したサイズの空きワーク領域を追加しておく必要があります。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// ACBデータを読み込むメモリ領域を確保する前に本関数を呼び出し、必要な追加のワーク領域を確保してください。
+		/// <see cref="CriAtomExAcb.LoadAcbData"/> の work_size 引数には ACB データサイズと空きワーク領域サイズの合計値を指定してください。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 追加のワーク領域のサイズはライブラリに登録されたACFデータから取得します。
+		///  ACFデータが登録されていない場合、固定値を返します。
+		/// </para>
+		/// <nativeinfo declaration="CriSint32 criAtomExAcf_GetExtraWorkSizeForLoadAcbData()"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomExAcb.LoadAcbData"/>
+		public static Int32 GetExtraWorkSizeForLoadAcbData()
+		{
+			return NativeMethods.criAtomExAcf_GetExtraWorkSizeForLoadAcbData();
+		}
+
 		/// <summary>REACT数の取得 </summary>
 		/// <returns>CriSint32 REACT数 </returns>
 		/// <remarks>
@@ -239,7 +265,7 @@ namespace CriWare
 		/// AISACコントロールIDからAISACコントロール名を取得します。
 		///  ACFが登録されていない、または指定したAISACコントロールIDのAISACコントロールが存在しない場合、nullが返ります。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcf_GetAisacControlNameById(CriAtomExAisacControlId id)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcf_GetAisacControlNameById(CriAtomExAisacControlId id)"/>
 		/// </remarks>
 		public static NativeString GetAisacControlNameById(UInt32 id)
 		{
@@ -293,7 +319,7 @@ namespace CriWare
 		/// ライブラリに登録されたACFデータからDSPバス設定名を取得します。
 		///  ACFデータが登録されていないか、 または指定したDSPバス設定インデックスのDSPバス設定が存在しない場合、 本関数は null を返します。
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcf_GetDspSettingNameByIndex(CriUint16 index)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcf_GetDspSettingNameByIndex(CriUint16 index)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExAcf.GetDspSettingInformation"/>
 		public static NativeString GetDspSettingNameByIndex(UInt16 index)
@@ -317,7 +343,7 @@ namespace CriWare
 		/// <see cref="CriAtomExAcf.GetDspSettingNameByIndex"/> 関数と異なり、
 		///  ACF情報を登録する前でも本関数は実行可能です。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcf_GetDspSettingNameByIndexFromAcfData(void *acf_data, CriSint32 acf_data_size, CriUint16 index)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcf_GetDspSettingNameByIndexFromAcfData(void *acf_data, CriSint32 acf_data_size, CriUint16 index)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExAcf.GetDspSettingNameByIndex"/>
 		public static NativeString GetDspSettingNameByIndexFromAcfData(IntPtr acfData, Int32 acfDataSize, UInt16 index)
@@ -618,7 +644,7 @@ namespace CriWare
 		///  ASRを使用しない環境、またはACF Ver.1.15.01 以前ではCRI_NULLが 
 		///  返ります。<see cref="CriAtomExAcf.GetAcfInfo"/> 関数でACFのバージョンを確認してご使用下さい。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcf_GetDspFxName(CriUint16 index)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcf_GetDspFxName(CriUint16 index)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomExAcf.GetDspBusInformation"/>
 		/// <seealso cref="CriAtomExAcf.GetDspFxParameters"/>
@@ -1303,7 +1329,7 @@ namespace CriWare
 		/// 指定されたバス名のACF内文字列を取得します。
 		///  存在しないバス名を指定した場合はnullが返ります。
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcf_FindBusName(const CriChar8 *bus_name)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcf_FindBusName(const CriChar8 *bus_name)"/>
 		/// </remarks>
 		public static NativeString FindBusName(ArgString busName)
 		{

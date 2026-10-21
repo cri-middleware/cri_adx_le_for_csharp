@@ -208,7 +208,7 @@ namespace CriWare
 		/// <see cref="CriAtomDspSpectra.GetLevels"/> 関数が返す値は、帯域ごとの振幅値です。
 		///  解析結果を市販のスペクトルアナライザのように表示させたい場合、 本関数が返す値をデシベル値に変換する必要があります。
 		/// </para>
-		/// <nativeinfo declaration="const CriFloat32* criAtomDspSpectra_GetLevels(CriAtomDspSpectraHn spectra)"/>
+		/// <nativeinfo declaration="const CriFloat32 * criAtomDspSpectra_GetLevels(CriAtomDspSpectraHn spectra)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomDspSpectra.Process"/>
 		public unsafe NativeReference<Single> GetLevels()

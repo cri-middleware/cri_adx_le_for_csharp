@@ -17,6 +17,54 @@ namespace CriWare
 	/// <summary>CriAtomEx API</summary>
 	public static partial class CriAtomEx
 	{
+		/// <summary>インゲームプレビューに用いるACFの追加ワーク領域サイズの設定 </summary>
+		/// <param name="extraWorkSize">追加のワーク領域サイズ </param>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// インゲームプレビューに用いるACFの追加ワーク領域サイズを設定します。
+		///  モニター機能が有効である間、 <see cref="CriAtomEx.RegisterAcfFile"/> 等の関数呼び出しによるACFファイル読み込み時に使用されます。
+		///  また、モニター機能の有効化状態にかかわらず、 <see cref="CriAtomEx.GetExtraWorkSizeForRegisterAcfData"/> で取得出来る値は本関数で指定した値に更新されます。 
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// モニター機能の有効化状態および本関数の呼び出しにより、 <see cref="CriAtomEx.CalculateWorkSizeForRegisterAcfFile"/> 等により取得出来るACFファイルの登録に必要なワーク領域サイズが変化することがあります。 
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 設定可能なACFの追加ワーク領域サイズの上限値は 4096 byte です。 
+		/// </para>
+		/// <nativeinfo declaration="void criAtomEx_SetExtraWorkSizeForRegisterAcf(CriSint32 extra_work_size)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx.RegisterAcfFile"/>
+		/// <seealso cref="CriAtomEx.GetExtraWorkSizeForRegisterAcfData"/>
+		/// <seealso cref="CriAtomEx.CalculateWorkSizeForRegisterAcfFile"/>
+		public static void SetExtraWorkSizeForRegisterAcf(Int32 extraWorkSize)
+		{
+			NativeMethods.criAtomEx_SetExtraWorkSizeForRegisterAcf(extraWorkSize);
+		}
+
+		/// <summary>オンメモリACFデータを用いたインゲームプレビューに必要な追加のワーク領域サイズの取得 </summary>
+		/// <returns>CriSint32 追加のワーク領域サイズ </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// オンメモリACFデータを用いたインゲームプレビューに必要な追加のワーク領域サイズを取得します。
+		///  オンメモリACFデータを用いてインゲームプレビューを開始するためには、 <see cref="CriAtomEx.RegisterAcfData"/> 関数に渡す ACF データの末尾に、本関数で取得したサイズの空きワーク領域を追加しておく必要があります。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// ACFデータを読み込むメモリ領域を確保する前に本関数を呼び出し、必要な追加のワーク領域を確保してください。
+		/// <see cref="CriAtomEx.RegisterAcfData"/> の work_size 引数には ACF データサイズと空きワーク領域サイズの合計値を指定してください。
+		/// </para>
+		/// <nativeinfo declaration="CriSint32 criAtomEx_GetExtraWorkSizeForRegisterAcfData()"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomEx.RegisterAcfData"/>
+		public static Int32 GetExtraWorkSizeForRegisterAcfData()
+		{
+			return NativeMethods.criAtomEx_GetExtraWorkSizeForRegisterAcfData();
+		}
+
 		/// <summary>ライブラリ初期化用コンフィグ構造体にデフォルト値をセット </summary>
 		/// <param name="pConfig">初期化用コンフィグ構造体へのポインタ </param>
 		/// <remarks>
@@ -751,6 +799,19 @@ namespace CriWare
 			/// </remarks>
 			public NativeBool enableCategoryOverrideByExPlayer;
 
+			/// <summary>AISACグラフおよびオートメーションにおけるカーブタイプの無効化 </summary>
+			/// <remarks>
+			/// <para>
+			/// 説明:
+			/// AISACグラフおよびオートメーションにおいて、フェードのカーブタイプを変更する機能を無効化します。 
+			/// </para>
+			/// <para>
+			/// 備考：
+			/// CRI Atom Ver.2.20.05以上 Ver.2.31.173未満のライブラリには、AISACグラフおよびオートメーションにおいて、 フェードのカーブタイプを誤ってすべて直線とみなして動作する不具合が存在しました。 CRI Atom Ver.2.20.05以上 Ver.2.31.173未満の挙動に戻す必要がある場合は本フラグにtrueを設定してください。 
+			/// </para>
+			/// </remarks>
+			public NativeBool disableAicacGraphCurveType;
+
 			/// <summary>シーケンス先読み割合の指定 </summary>
 			/// <remarks>
 			/// <para>
@@ -1455,7 +1516,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomEx.UnregisterAcf"/>
 		public static bool RegisterAcfData(IntPtr acfData, Int32 acfDataSize)
 		{
-			using var _ = new NativeAllocator.BindDataSectionScope(acfData, acfDataSize, true);
 			return NativeMethods.criAtomEx_RegisterAcfData(acfData, acfDataSize, default, default);
 		}
 
@@ -1999,7 +2059,7 @@ namespace CriWare
 		/// 説明:
 		/// 適用中のDSPバススナップショット名を取得します。 スナップショットが適用されていない場合はCRI_NULLが返ります。 
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomEx_GetAppliedDspBusSnapshotName(void)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomEx_GetAppliedDspBusSnapshotName(void)"/>
 		/// </remarks>
 		/// <seealso cref="CriAtomEx.ApplyDspBusSnapshot"/>
 		public static NativeString GetAppliedDspBusSnapshotName()
@@ -2455,7 +2515,7 @@ namespace CriWare
 			/// <remarks>
 			/// <para>入力ポートハンドル </para>
 			/// </remarks>
-			public CriAtomExInputPort port;
+			public IntPtr port;
 
 		}
 		/// <summary>キューリンクコールバックタイプ </summary>
@@ -6109,6 +6169,56 @@ namespace CriWare
 		/// </remarks>
 		/// <seealso cref="UInt32"/>
 		public const Int32 SpeakerSystemSurround7_1 = (1);
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>なし </para>
+		/// </remarks>
+		public const Int32 FormatNone = CriAtom.FormatNone;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>Wave </para>
+		/// </remarks>
+		public const Int32 FormatWave = CriAtom.FormatWave;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>AIFF </para>
+		/// </remarks>
+		public const Int32 FormatAiff = CriAtom.FormatAiff;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>RawPCM </para>
+		/// </remarks>
+		public const Int32 FormatRawPcm = CriAtom.FormatRawPcm;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>振動 </para>
+		/// </remarks>
+		public const Int32 FormatVibration = CriAtom.FormatVibration;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>オーディオバッファー </para>
+		/// </remarks>
+		public const Int32 FormatAudioBuffer = CriAtom.FormatAudioBuffer;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>入力ポート </para>
+		/// </remarks>
+		public const Int32 FormatInputPort = CriAtom.FormatInputPort;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>ハードウェア固有1 </para>
+		/// </remarks>
+		public const Int32 FormatHw1 = CriAtom.FormatHw1;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>ハードウェア固有2 </para>
+		/// </remarks>
+		public const Int32 FormatHw2 = CriAtom.FormatHw2;
+		/// <summary></summary>
+		/// <remarks>
+		/// <para>ハードウェア固有2 </para>
+		/// </remarks>
+		public const Int32 FormatHw3 = CriAtom.FormatHw3;
 
 
 

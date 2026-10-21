@@ -209,12 +209,16 @@ namespace CriWare
 		/// <seealso cref="CriAtomExDbas.CriAtomExDbas"/>
 		public void Dispose()
 		{
-
-			NativeMethods.criAtomExDbas_Destroy_(NativeHandle);
+			if (CriAtom.IsInitialized())
+				NativeMethods.criAtomExDbas_Destroy_(NativeHandle);
 		}
 #pragma warning disable 1591
 		/// <exclude />
-		~CriAtomExDbas() => Dispose();
+		~CriAtomExDbas()
+		{
+			Dispose();
+			GC.SuppressFinalize(this);
+		}
 #pragma warning restore 1591
 
 		/// <summary>ストリーム再生中のAtomプレーヤーハンドルを取得 </summary>

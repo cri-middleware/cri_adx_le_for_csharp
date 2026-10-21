@@ -12,7 +12,6 @@ public partial class CriAtomPreviewPlayer : IDisposable {
 	CriAtomExVoicePool voicePool;
 	CriAtomExPlayback playback;
 	CriAtomDbas dbas;
-	GCHandle acfHandle;
 
 	public CriAtomExPlayer Player => player;
 	
@@ -42,8 +41,6 @@ public partial class CriAtomPreviewPlayer : IDisposable {
 		voicePool?.Dispose();
 		dbas?.Dispose();
 		CriAtomCSharp.Finalize();
-		if(acfHandle.IsAllocated)
-			acfHandle.Free();
 	}
 	
 	public void LoadAcb(ArgString path, ArgString awbPath){

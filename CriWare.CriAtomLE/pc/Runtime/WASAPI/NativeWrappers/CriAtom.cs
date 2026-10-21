@@ -16,6 +16,122 @@ namespace CriWare
 	/// <summary>CriAtom API</summary>
 	public static partial class CriAtom
 	{
+		/// <summary>ハプティクスデバイスIDの指定 </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// ハプティクスデバイスIDとそのタイプを指定します。
+		///  この関数を実行した後、<see cref="CriAtom.SoundRendererType.Haptic"/> を使用してハプティクス出力用のASRラックを作成できます。 
+		/// </para>
+		/// <nativeinfo declaration="void criAtom_SetHapticDeviceId_WASAPI(LPCWSTR device_id, CriAtomHapticDeviceType_WASAPI device_type)"/>
+		/// </remarks>
+		public static void SetHapticDeviceIdWASAPI(IntPtr deviceId, CriAtom.HapticDeviceType_WASAPI deviceType)
+		{
+			NativeMethods.criAtom_SetHapticDeviceId_WASAPI(deviceId, deviceType);
+		}
+
+		/// <summary>仮想サイドスピーカー出力の有効化 </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// スペーシャルオーディオ機能を使用時、サイドスピーカーの代わりにリアスピーカーが存在する5.1ch構成において、 サイドスピーカー出力をフロントスピーカーとリアスピーカーを用いて仮想的に表現します。 仮想サイドスピーカー出力を無効化する場合、サイドスピーカー出力は全てリアスピーカーから出力されます。 
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// 現行のライブラリでは、仮想サイドスピーカー出力はデフォルトで無効化されています。
+		///  本機能を有効化したい場合、 true を指定して実行してください。 
+		/// </para>
+		/// <nativeinfo declaration="void criAtom_SetVirtualSideSpeakerEnabled_WASAPI(CriBool is_enable)"/>
+		/// </remarks>
+		public static void SetVirtualSideSpeakerEnabledWASAPI(NativeBool isEnable)
+		{
+			NativeMethods.criAtom_SetVirtualSideSpeakerEnabled_WASAPI(isEnable);
+		}
+
+		/// <summary>パラレルミキサー機能有効化用ワーク領域サイズの計算 </summary>
+		/// <param name="numSubMixers">メインのミキサーに追加して使用するサブミキサーの数 </param>
+		/// <returns>CriSint32 ワーク領域サイズ </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// パラレルミキサー機能を使用するために必要な、ワーク領域のサイズを取得します。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// パラレルミキサー機能有効化時に必要とするワーク領域のサイズは、サブミキサーの数と、 メインのミキサーの内容に応じて変化します。
+		/// </para>
+		/// <nativeinfo declaration="CriSint32 criAtom_CalculateStartParallelMixerWorkSize_WASAPI(CriUint32 num_sub_mixers)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtom.StartParallelMixerWASAPI"/>
+		public static Int32 CalculateStartParallelMixerWorkSizeWASAPI(UInt32 numSubMixers)
+		{
+			return NativeMethods.criAtom_CalculateStartParallelMixerWorkSize_WASAPI(numSubMixers);
+		}
+
+		/// <summary>パラレルミキサー機能の有効化 </summary>
+		/// <param name="numSubMixers">メインのミキサーに追加して使用するサブミキサーの数 </param>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// パラレルミキサー機能を有効化します。
+		///  （パラレルミキサー機能は、本関数を実行後、 <see cref="CriAtom.FinishParallelMixerWASAPI"/> 関数を実行するまでの間、 利用可能です。）
+		///  パラレルミキサー機能は、 cri_atom_game_share.h で提供されるゲームシェア機能と 合わせて使用します。サブミキサーでは、個別再生される音声に対し、 メインミキサーと同じようなバスエフェクトを掛けることが出来ます。 パラレルミキサー機能を利用するには、必ずこの関数を実行する必要があります。
+		///  パラレルミキサー機能を有効化する際には、追加のミキサーを作成するためのメモリ領域（ワーク領域） を確保する必要があります。
+		///  追加のミキサーが必要とするワーク領域のサイズは、作成するサブミキサーの数と、 メインのミキサーの内容に応じて変化します。
+		///  ワーク領域サイズの計算には、 <see cref="CriAtom.CalculateStartParallelMixerWorkSizeWASAPI"/> 関数を使用してください。
+		/// </para>
+		/// <para>
+		/// 備考:
+		/// <see cref="CriAtom.SetUserAllocator"/> メソッドを使用してアロケーターを登録済みの場合、 本関数にワーク領域を指定する必要はありません。
+		///  （ work に null 、 work_size に 0 を指定することで、登録済みのアロケーター から必要なワーク領域サイズ分のメモリが動的に確保されます。）
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// 本関数を実行後、必ず対になる <see cref="CriAtom.FinishParallelMixerWASAPI"/> 関数を実行してください。
+		///  また、 <see cref="CriAtom.FinishParallelMixerWASAPI"/> 関数を実行するまでは、本関数を再度実行しないでください。
+		/// </para>
+		/// <nativeinfo declaration="void criAtom_StartParallelMixer_WASAPI(CriUint32 num_sub_mixers, void *work, CriSint32 work_size)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtom.FinishParallelMixerWASAPI"/>
+		/// <seealso cref="CriAtom.SetUserAllocator"/>
+		/// <seealso cref="CriAtom.CalculateStartParallelMixerWorkSizeWASAPI"/>
+		public static void StartParallelMixerWASAPI(UInt32 numSubMixers)
+		{
+			NativeMethods.criAtom_StartParallelMixer_WASAPI(numSubMixers, default, default);
+		}
+
+		/// <summary>パラレルミキサー機能の終了 </summary>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// パラレルミキサー機能を終了します。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// <see cref="CriAtom.StartParallelMixerWASAPI"/> 関数実行前に本関数を実行することはできません。
+		/// </para>
+		/// <nativeinfo declaration="void criAtom_FinishParallelMixer_WASAPI(void)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtom.StartParallelMixerWASAPI"/>
+		public static void FinishParallelMixerWASAPI()
+		{
+			NativeMethods.criAtom_FinishParallelMixer_WASAPI();
+		}
+
+		/// <summary>パラレルミキサー機能の有効化状態の取得 </summary>
+		/// <returns>CriBool パラレルミキサー機能が有効化中かどうか </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// パラレルミキサー機能が既に有効化されているかどうかをチェックします。
+		/// </para>
+		/// <nativeinfo declaration="CriBool criAtom_IsEnabledParallelMixer_WASAPI(void)"/>
+		/// </remarks>
+		public static bool IsEnabledParallelMixerWASAPI()
+		{
+			return NativeMethods.criAtom_IsEnabledParallelMixer_WASAPI();
+		}
+
 		/// <summary>ライブラリ初期化用ワーク領域サイズの計算 </summary>
 		/// <param name="config">初期化用コンフィグ構造体 </param>
 		/// <returns>CriSint32 ワーク領域サイズ </returns>
@@ -292,7 +408,7 @@ namespace CriWare
 		/// 注意:
 		/// 本関数を実行する前に、ライブラリを初期化する必要があります。 
 		/// </para>
-		/// <nativeinfo declaration="IAudioClient* criAtom_GetAudioClient_WASAPI(void)"/>
+		/// <nativeinfo declaration="IAudioClient * criAtom_GetAudioClient_WASAPI(void)"/>
 		/// </remarks>
 		public static unsafe IntPtr GetAudioClientWASAPI()
 		{
@@ -606,6 +722,13 @@ namespace CriWare
 #endif
 				)
 			{ }
+		}
+		/// <summary>ハプティクスデバイスタイプ</summary>
+		/// <seealso cref="CriAtom.SetHapticDeviceIdWASAPI"/>
+		public enum HapticDeviceType_WASAPI
+		{
+			Default = 0,
+			Dls = 1,
 		}
 	}
 }

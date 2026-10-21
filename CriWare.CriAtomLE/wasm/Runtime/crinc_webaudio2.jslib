@@ -5,11 +5,14 @@
         processors: [],
         interval: null,
         initPromise: null,
-        createPromise: null,
+        createPromise: [],
         setRenderingRatioFunc: null,
         mainFunc: null,
         useWorklet: false,
         serverFrequency: 60,
+        sampleRate: 48000,
+        backgroundPlayback: false,
+        bufferSize: 2048,
 
         // Enhanced Timer System
         timing: {
@@ -21,14 +24,11 @@
             consecutiveLateCount: 0,
             isRunning: false,
             
-            // Performance tracking
-            executionHistory: [],
+            // Performance tracking (Optimized: Zero GC)
+            latenessHistory: null,     // Float32Array
+            durationHistory: null,     // Float32Array
             historyIndex: 0,
             historySize: 60,
-            
-            // Drift compensation
-            driftCompensation: 0,
-            maxDriftCompensation: 2.0,
             
             // Adaptive parameters
             urgencyThreshold: 0.75,    // When to use high-priority scheduling
@@ -55,22 +55,15 @@
             CriNcAsr.timing.targetInterval = 1000 / CriNcAsr.serverFrequency;
             CriNcAsr.timing.adaptiveInterval = CriNcAsr.timing.targetInterval;
             
-            // Initialize execution history
-            CriNcAsr.timing.executionHistory = new Array(CriNcAsr.timing.historySize);
-            for (let i = 0; i < CriNcAsr.timing.historySize; i++) {
-                CriNcAsr.timing.executionHistory[i] = {
-                    scheduledTime: 0,
-                    actualTime: 0,
-                    lateness: 0,
-                    executionDuration: 0,
-                    priority: 'normal'
-                };
-            }
+            // Initialize execution history (Zero GC)
+            CriNcAsr.timing.latenessHistory = new Float32Array(CriNcAsr.timing.historySize);
+            CriNcAsr.timing.durationHistory = new Float32Array(CriNcAsr.timing.historySize);
             
             // Reset metrics
             CriNcAsr.timing.totalExecutions = 0;
             CriNcAsr.timing.totalLateExecutions = 0;
             CriNcAsr.timing.maxLateness = 0;
+            CriNcAsr.timing.historyIndex = 0;
             
             // Setup event handlers
             if (typeof document !== 'undefined') {
@@ -86,7 +79,6 @@
         // Start the enhanced timer
         startEnhancedTimer: function() {
             if (CriNcAsr.timing.isRunning) {
-                console.warn("CriNcAsr: Timer already running");
                 return;
             }
             
@@ -95,14 +87,12 @@
             CriNcAsr.timing.nextScheduledTime = CriNcAsr.timing.lastExecutionTime + CriNcAsr.timing.targetInterval;
             CriNcAsr.timing.lastFrameTime = CriNcAsr.timing.lastExecutionTime;
             
-            console.log("CriNcAsr: Starting enhanced timer");
             CriNcAsr.scheduleNextExecution();
         },
 
         // Stop the enhanced timer
         stopEnhancedTimer: function() {
             CriNcAsr.timing.isRunning = false;
-            console.log("CriNcAsr: Stopping enhanced timer");
         },
 
         // Schedule the next execution with adaptive priority
@@ -163,13 +153,13 @@
                     break;
                     
                 case 'elevated':
-                    setTimeout(() => CriNcAsr.executeMainFunction('timeout-0'), 0);
+                    setTimeout(CriNcAsr.executeMainFunction, 0, 'timeout-0');
                     break;
                     
                 case 'normal':
                 default:
                     const delay = Math.max(0, timeUntilNext);
-                    setTimeout(() => CriNcAsr.executeMainFunction('timeout'), delay);
+                    setTimeout(CriNcAsr.executeMainFunction, delay, 'timeout');
                     break;
             }
         },
@@ -183,36 +173,27 @@
             const executionStartTime = performance.now();
             const scheduledTime = CriNcAsr.timing.nextScheduledTime;
             const lateness = executionStartTime - scheduledTime;
-            const frameTime = executionStartTime - CriNcAsr.timing.lastFrameTime;
             
             // Update frame time tracking
             CriNcAsr.timing.lastFrameTime = executionStartTime;
             
             // Execute the actual main function
-            let executionSuccess = true;
             try {
-                dynCall("v", CriNcAsr.mainFunc, []);
+                {{{ makeDynCall("v", "CriNcAsr.mainFunc") }}}();
             } catch (error) {
                 console.error("CriNcAsr: Error in main function execution:", error);
-                executionSuccess = false;
             }
             
             // Measure execution duration
             const executionDuration = performance.now() - executionStartTime;
             
-            // Update execution history
-            const historyEntry = {
-                scheduledTime: scheduledTime,
-                actualTime: executionStartTime,
-                lateness: lateness,
-                executionDuration: executionDuration,
-                priority: schedulingMethod,
-                frameTime: frameTime,
-                success: executionSuccess
-            };
-            
-            CriNcAsr.timing.executionHistory[CriNcAsr.timing.historyIndex] = historyEntry;
-            CriNcAsr.timing.historyIndex = (CriNcAsr.timing.historyIndex + 1) % CriNcAsr.timing.historySize;
+            // Update execution history (Zero GC)
+            const idx = CriNcAsr.timing.historyIndex;
+            if (CriNcAsr.timing.latenessHistory) {
+                CriNcAsr.timing.latenessHistory[idx] = lateness;
+                CriNcAsr.timing.durationHistory[idx] = executionDuration;
+                CriNcAsr.timing.historyIndex = (idx + 1) % CriNcAsr.timing.historySize;
+            }
             
             // Update metrics
             CriNcAsr.timing.totalExecutions++;
@@ -239,10 +220,6 @@
                 const skip = Math.ceil((executionStartTime - CriNcAsr.timing.nextScheduledTime) / 
                                        CriNcAsr.timing.targetInterval);
                 CriNcAsr.timing.nextScheduledTime += skip * CriNcAsr.timing.targetInterval;
-                
-                if (skip > 1) {
-                    console.warn(`CriNcAsr: Skipped ${skip - 1} execution(s) due to timing delay`);
-                }
             }
             
             // Schedule next execution
@@ -251,62 +228,39 @@
 
         // Adapt timing based on recent performance
         adaptTiming: function() {
-            const recentHistory = CriNcAsr.getRecentHistory(10);
-            if (recentHistory.length < 5) {
-                return; // Not enough data to adapt
-            }
-            
-            // Calculate performance metrics
+            if (!CriNcAsr.timing.latenessHistory) return;
+
+            const count = 10;
+            const historySize = CriNcAsr.timing.historySize;
             let totalLateness = 0;
-            let totalDuration = 0;
             let lateCount = 0;
-            let maxLateness = 0;
             
-            for (const entry of recentHistory) {
-                totalLateness += entry.lateness;
-                totalDuration += entry.executionDuration;
-                if (entry.lateness > 2) {
-                    lateCount++;
-                }
-                if (entry.lateness > maxLateness) {
-                    maxLateness = entry.lateness;
-                }
+            // Iterate backwards from current index to get recent frames
+            for (let i = 0; i < count; i++) {
+                const idx = (CriNcAsr.timing.historyIndex - 1 - i + historySize) % historySize;
+                const l = CriNcAsr.timing.latenessHistory[idx];
+                totalLateness += l;
+                if (l > 2) lateCount++;
             }
             
-            const avgLateness = totalLateness / recentHistory.length;
-            const avgDuration = totalDuration / recentHistory.length;
-            const latePercentage = lateCount / recentHistory.length;
+            const latePercentage = lateCount / count;
             
-            // Drift compensation
-            if (Math.abs(avgLateness) > 0.5) {
-                const compensation = Math.max(
-                    -CriNcAsr.timing.maxDriftCompensation,
-                    Math.min(CriNcAsr.timing.maxDriftCompensation, -avgLateness * 0.1)
-                );
-                CriNcAsr.timing.driftCompensation += compensation;
-            } else {
-                // Gradually reduce compensation when timing is stable
-                CriNcAsr.timing.driftCompensation *= 0.95;
-            }
-            
-            // Adaptive interval adjustment
+            // Simple interval adjustment based on load - Removed complex drift compensation
             let intervalAdjustment = 0;
             
             if (latePercentage > 0.7) {
-                // We're late too often
+                // High load: slow down slightly
                 intervalAdjustment = 0.5;
-                console.warn(`CriNcAsr: High lateness rate (${(latePercentage * 100).toFixed(1)}%)`);
             } else if (latePercentage > 0.5) {
-                // Moderate lateness
+                // Moderate load
                 intervalAdjustment = 0.2;
-            } else if (avgLateness < -3 && latePercentage < 0.1) {
-                // We're consistently early
-                intervalAdjustment = -0.5;
+            } else if (totalLateness / count < -2) {
+                // Consistently early: tighten up
+                intervalAdjustment = -0.2;
             }
             
             // Apply adjustments
             CriNcAsr.timing.adaptiveInterval = CriNcAsr.timing.targetInterval + 
-                                          CriNcAsr.timing.driftCompensation + 
                                           intervalAdjustment * CriNcAsr.timing.adaptiveStepSize;
             
             // Constrain adaptive interval to reasonable bounds
@@ -317,37 +271,23 @@
                                                           CriNcAsr.timing.adaptiveInterval));
         },
 
-        // Get recent execution history
-        getRecentHistory: function(count) {
-            const history = [];
-            for (let i = 0; i < Math.min(count, CriNcAsr.timing.historySize); i++) {
-                const index = (CriNcAsr.timing.historyIndex - 1 - i + CriNcAsr.timing.historySize) % 
-                             CriNcAsr.timing.historySize;
-                const entry = CriNcAsr.timing.executionHistory[index];
-                if (entry && entry.actualTime > 0) {
-                    history.push(entry);
-                }
-            }
-            return history;
-        },
-
         handleVisibilityChange: function() {
             if (document.hidden) {
-                // From timing system: reset adaptive timing
+                // Reset adaptive timing
                 CriNcAsr.timing.adaptiveInterval = CriNcAsr.timing.targetInterval;
                 CriNcAsr.timing.consecutiveLateCount = 0;
-                
-                // From audio system: suspend audio
-                if (CriNcAsr.wactx) {
+
+                // Suspend audio
+                if (!CriNcAsr.backgroundPlayback && CriNcAsr.wactx) {
                     CriNcAsr.wactx.suspend();
                 }
             } else {
-                // From timing system: reset timing to prevent catch-up burst
+                // Reset timing to prevent catch-up burst
                 CriNcAsr.timing.lastExecutionTime = performance.now();
                 CriNcAsr.timing.nextScheduledTime = CriNcAsr.timing.lastExecutionTime + CriNcAsr.timing.targetInterval;
-                
-                // From audio system: resume audio with delay
-                if (CriNcAsr.wactx) {
+
+                // Resume audio with delay
+                if (!CriNcAsr.backgroundPlayback && CriNcAsr.wactx) {
                     setTimeout(() => {
                         CriNcAsr.wactx.suspend();
                         CriNcAsr.wactx.resume();
@@ -362,18 +302,18 @@
                 // Page lost focus - same behavior as visibility
                 CriNcAsr.timing.adaptiveInterval = CriNcAsr.timing.targetInterval;
                 CriNcAsr.timing.consecutiveLateCount = 0;
-                
+
                 // Suspend audio when focus is lost
-                if (CriNcAsr.wactx) {
+                if (!CriNcAsr.backgroundPlayback && CriNcAsr.wactx) {
                     CriNcAsr.wactx.suspend();
                 }
             } else {
                 // Page gained focus - reset timing and resume audio
                 CriNcAsr.timing.lastExecutionTime = performance.now();
                 CriNcAsr.timing.nextScheduledTime = CriNcAsr.timing.lastExecutionTime + CriNcAsr.timing.targetInterval;
-                
+
                 // Resume audio when focus is gained
-                if (CriNcAsr.wactx) {
+                if (!CriNcAsr.backgroundPlayback && CriNcAsr.wactx) {
                     setTimeout(() => {
                         CriNcAsr.wactx.suspend();
                         CriNcAsr.wactx.resume();
@@ -384,8 +324,17 @@
 
         // Get timing statistics
         getTimingStats: function() {
-            const recentHistory = CriNcAsr.getRecentHistory(30);
-            if (recentHistory.length === 0) {
+            if (!CriNcAsr.timing.latenessHistory) {
+                return {
+                    running: false,
+                    avgLatency: 0,
+                    latePercentage: 0,
+                    maxLateness: 0
+                };
+            }
+
+            const count = Math.min(30, CriNcAsr.timing.totalExecutions);
+            if (count === 0) {
                 return {
                     running: false,
                     avgLatency: 0,
@@ -394,15 +343,19 @@
                 };
             }
             
-            const avgLatency = recentHistory.reduce((sum, h) => sum + h.lateness, 0) / recentHistory.length;
-            const lateCount = recentHistory.filter(h => h.lateness > 2).length;
-            const latePercentage = (lateCount / recentHistory.length) * 100;
+            let totalLateness = 0;
+            let lateCount = 0;
+            const historySize = CriNcAsr.timing.historySize;
             
-            // Method distribution
-            const methodCounts = {};
-            recentHistory.forEach(h => {
-                methodCounts[h.priority] = (methodCounts[h.priority] || 0) + 1;
-            });
+            for (let i = 0; i < count; i++) {
+                const idx = (CriNcAsr.timing.historyIndex - 1 - i + historySize) % historySize;
+                const l = CriNcAsr.timing.latenessHistory[idx];
+                totalLateness += l;
+                if (l > 2) lateCount++;
+            }
+            
+            const avgLatency = totalLateness / count;
+            const latePercentage = (lateCount / count) * 100;
             
             return {
                 running: CriNcAsr.timing.isRunning,
@@ -414,9 +367,7 @@
                 maxLateness: CriNcAsr.timing.maxLateness,
                 totalExecutions: CriNcAsr.timing.totalExecutions,
                 totalLateExecutions: CriNcAsr.timing.totalLateExecutions,
-                consecutiveLateCount: CriNcAsr.timing.consecutiveLateCount,
-                driftCompensation: CriNcAsr.timing.driftCompensation,
-                methodDistribution: methodCounts
+                consecutiveLateCount: CriNcAsr.timing.consecutiveLateCount
             };
         },
 
@@ -431,6 +382,7 @@
                 );
                 audioWorklet.bufferStatus = "Empty";
                 CriNcAsr.processors[id] = audioWorklet;
+                audioWorklet.port.postMessage({ 'type': "SetBufferSize", 'bufferSize': CriNcAsr.bufferSize });
             } catch (error) {
                 console.error("Failed to create AudioWorklet:", error);
             }
@@ -444,9 +396,9 @@
             processor.ncvoice = null;
             
             // Add adaptive buffering properties (matching AudioWorklet)
-            processor.targetBufferSize = 2048;        // Start small for low latency
-            processor.maxBufferSize = 12000;          // Maximum allowed buffer
-            processor.minBufferSize = 2048;           // Minimum buffer size
+            processor.targetBufferSize = CriNcAsr.bufferSize;        // Start small for low latency
+            processor.maxBufferSize = 12000;                         // Maximum allowed buffer
+            processor.minBufferSize = CriNcAsr.bufferSize;           // Minimum buffer size
             
             // Threshold levels (as percentages of target buffer)
             processor.stopRequestThreshold = 0.85;    // Stop requesting at 85% full
@@ -487,7 +439,7 @@
                     this.isRequestingData = false;
                     this.bufferStatus = "Full";
                     if (CriNcAsr.setRenderingRatioFunc) {
-                        dynCall("vi", CriNcAsr.setRenderingRatioFunc, [105]);
+                        {{{ makeDynCall("vi", "CriNcAsr.setRenderingRatioFunc") }}}(105);
                     }
                 }
                 
@@ -541,7 +493,7 @@
                 // Immediately request data at maximum speed
                 this.bufferStatus = "Empty";
                 if (CriNcAsr.setRenderingRatioFunc) {
-                    dynCall("vi", CriNcAsr.setRenderingRatioFunc, [300]);
+                    {{{ makeDynCall("vi", "CriNcAsr.setRenderingRatioFunc") }}}(300);
                 }
                 
                 // Aggressively increase buffer size
@@ -555,7 +507,7 @@
                 // Request high-speed rendering
                 this.bufferStatus = "Empty";
                 if (CriNcAsr.setRenderingRatioFunc) {
-                    dynCall("vi", CriNcAsr.setRenderingRatioFunc, [300]);
+                    {{{ makeDynCall("vi", "CriNcAsr.setRenderingRatioFunc") }}}(300);
                 }
                 
                 // Moderately increase buffer size
@@ -588,6 +540,7 @@
         this.ringBuffer = [];
         this.offset = 0;
         this.destroyFlag = false;
+        this.stopFlag = true;
         
         // Dynamic buffer management
         this.targetBufferSize = 2048;        // Start small for low latency
@@ -617,9 +570,23 @@
         if(event.data['type'] == "Finalize"){
             this.destroyFlag = true;
         }
+        if(event.data['type'] == "Start"){
+            this.stopFlag = false;
+        }
+        if(event.data['type'] == "Stop"){
+            this.stopFlag = true;
+        }
+        if(event.data['type'] == "SetBufferSize"){
+            const bufferSize = event.data['bufferSize']; 
+            this.targetBufferSize = bufferSize;
+            this.minBufferSize = bufferSize;
+        }
     }
 
     process(inputs, outputs, parameters) {
+        if(this.stopFlag){
+            return !this.destroyFlag;
+        }
         const output = outputs[0];
         const bufferFillRatio = this.totalStoredSamples / this.targetBufferSize;
         
@@ -728,7 +695,7 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
         var AudioContext = null;
         if (isWeChat) {
             // WeChat ミニゲーム用のWebAudio AudioContext作成関数を指定
-            AudioContext = wx.createWebAudioContext();
+            AudioContext = wx['createWebAudioContext']();
         } else {
             AudioContext = window.AudioContext || window.webkitAudioContext;
         }
@@ -737,7 +704,7 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
             if(isWeChat){
                 context = AudioContext;
             } else {
-                context = CriNc.wactx || itf["audioContext"] || new AudioContext({sampleRate: 48000});
+                context = CriNc.wactx || itf["audioContext"] || new AudioContext({sampleRate: CriNcAsr.sampleRate});
             }
             
             if (context.audioWorklet && !isWeChat) {
@@ -768,14 +735,19 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
 
     WAASRJS_Create: function(num_channels) {
         var audioProcessor = {};
-        CriNcAsr.processors.push(audioProcessor);
+        var index = CriNcAsr.processors.findIndex(p => p === undefined);
+        if (index !== -1) {
+            CriNcAsr.processors[index] = audioProcessor;
+        } else {
+            CriNcAsr.processors.push(audioProcessor);
+        }
         var id = CriNcAsr.processors.indexOf(audioProcessor);
         
         if (CriNcAsr.useWorklet) {
-            CriNcAsr.createPromise = CriNcAsr.createAudioWorklet(id, num_channels);
+            CriNcAsr.createPromise[id] = CriNcAsr.createAudioWorklet(id, num_channels);
         } else {
             CriNcAsr.createScriptProcessor(id, num_channels);
-            CriNcAsr.createPromise = Promise.resolve();
+            CriNcAsr.createPromise[id] = Promise.resolve();
         }
 
         CriNcAsr.wactx.destination.channelCount = Math.min(num_channels, CriNcAsr.wactx.destination.maxChannelCount);
@@ -812,7 +784,7 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
     },
 
     WAASRJS_Setup: async function(ncv, id, nch) {
-        await CriNcAsr.createPromise;
+        await CriNcAsr.createPromise[id];
 
         const processor = CriNcAsr.processors[id];
         if (!processor) return;
@@ -827,10 +799,10 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
                     processor.bufferStatus = "Empty";
                 } else if(event.data['type'] == "StopDataRequest"){
                     processor.bufferStatus = "Full";
-                    dynCall("vi", CriNcAsr.setRenderingRatioFunc, [105]);
+                    {{{ makeDynCall("vi", "CriNcAsr.setRenderingRatioFunc") }}}(105);
                 } else if(event.data['type'] == "CriticalDataRequest"){
                     processor.bufferStatus = "Empty";
-                    dynCall("vi", CriNcAsr.setRenderingRatioFunc, [300]);
+                    {{{ makeDynCall("vi", "CriNcAsr.setRenderingRatioFunc") }}}(300);
                 }
             };
         } else {
@@ -849,23 +821,29 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
     },
 
     WAASRJS_Start: async function(id) {
-        await CriNcAsr.createPromise;
+        await CriNcAsr.createPromise[id];
         const processor = CriNcAsr.processors[id];
         if (processor) {
             processor.connect(CriNcAsr.wactx.destination);
+            if (CriNcAsr.useWorklet) {
+                processor.port.postMessage({ 'type': "Start"});
+            }
         }
     },
 
     WAASRJS_Stop: async function(id) {
-        await CriNcAsr.createPromise;
+        await CriNcAsr.createPromise[id];
         const processor = CriNcAsr.processors[id];
         if (processor) {
             processor.disconnect();
+            if (CriNcAsr.useWorklet) {
+                processor.port.postMessage({ 'type': "Stop"});
+            }
         }
     },
 
     WAASRJS_Destroy: async function(id) {
-        await CriNcAsr.createPromise;
+        await CriNcAsr.createPromise[id];
         const processor = CriNcAsr.processors[id];
         if (processor) {
             if (CriNcAsr.useWorklet) {
@@ -875,8 +853,8 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
                 processor.onaudioprocess = null;
             }
             processor.disconnect();
-            CriNcAsr.processors[id] = null;
-            CriNcAsr.ncvoices[id] = null;
+            delete CriNcAsr.processors[id];
+            delete CriNcAsr.ncvoices[id];
         }
     },
 
@@ -886,9 +864,14 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
         
         CriNcAsr.wactx = null;
         CriNcAsr.initPromise = null;
-        CriNcAsr.createPromise = null;
+        CriNcAsr.createPromise = [];
+        for(var i = 0; i < CriNcAsr.processors.length; i++){
+            _WAASRJS_Destroy(i);
+        }
+        CriNcAsr.ncvoices = {};
         CriNcAsr.dataCbFunc = null;
         CriNcAsr.mainFunc = null;
+        CriNcAsr.backgroundPlayback = false;
         CriNcAsr.interval = null;
     },
 
@@ -898,6 +881,10 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
 
     WAASRJS_SetMainFunc: function(cbfunc) {
         CriNcAsr.mainFunc = cbfunc;
+    },
+
+    WAASRJS_SetBackgroundPlaybackFlag: function(flag) {
+        CriNcAsr.backgroundPlayback = flag ? true : false;
     },
     
     WAASRJS_SetServerFrequency: function(serverFrequency) {
@@ -911,6 +898,23 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
         if (CriNcAsr.timing && CriNcAsr.timing.isRunning) {
             CriNcAsr.timing.targetInterval = 1000 / serverFrequency;
         }
+    },
+
+    WAASRJS_SetBufferingTime: function(buffering_time) {
+        var newBufferSize = Math.ceil((buffering_time * 48) / 256) * 256;
+        newBufferSize = Math.max(2048, Math.min(12000, newBufferSize));
+        CriNcAsr.bufferSize = newBufferSize
+        CriNcAsr.processors.forEach(function(processor) {
+            if (!processor) return;
+            if (CriNcAsr.useWorklet) {
+                if (processor.port) {
+                    processor.port.postMessage({'type': "SetBufferSize", 'bufferSize': newBufferSize});
+                }
+            } else {
+                processor.targetBufferSize = newBufferSize;
+                processor.minBufferSize = newBufferSize;
+            }
+        });
     },
 
     WAASRJS_GetWorkletStatus: function(id) {
@@ -930,7 +934,7 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
         const isWeChat = (typeof wx !== 'undefined')? true:false;
         var sampleRate;
         if (isWeChat) {
-            var AudioContext = wx.createWebAudioContext();
+            var AudioContext = wx['createWebAudioContext']();
         } else {
             AudioContext = window.AudioContext || window.webkitAudioContext;
         }
@@ -939,10 +943,14 @@ registerProcessor('cri-ncvoice-audio-worklet-processor', CriNcAsrVoiceAudioWorkl
             if(isWeChat){
                 context = AudioContext;
             } else {
-                context = new AudioContext();
+                context = new AudioContext({sampleRate: 48000});
             }
             sampleRate = context.sampleRate;
+            if(sampleRate != 48000){
+                console.warn("Current sample rate is ",sampleRate);
+            }
             context.close();
+            CriNcAsr.sampleRate = sampleRate;
             return sampleRate;
         }
         console.error("AudioContext is not exist");

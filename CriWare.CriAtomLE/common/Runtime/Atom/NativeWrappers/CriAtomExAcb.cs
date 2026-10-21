@@ -24,6 +24,77 @@ namespace CriWare
 	/// <seealso cref="CriAtomExPlayer.SetCueId"/>
 	public partial class CriAtomExAcb : IDisposable
 	{
+		/// <summary>ACBファイルとAWBファイルの一致確認に必要なワーク領域サイズの計算 </summary>
+		/// <param name="acbBinder">ACBファイルを含むバインダーのハンドル </param>
+		/// <param name="acbPath">ACBファイルのパス </param>
+		/// <param name="awbBinder">AWBファイルを含むバインダーのハンドル </param>
+		/// <param name="awbPath">AWBファイルのパス </param>
+		/// <param name="bufferSize">バッファサイズ </param>
+		/// <returns>CriSint32 ワーク領域サイズ </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// <see cref="CriAtomExAcb.IsCompatibleAwb"/> 関数の実行に必要なワーク領域サイズを計算します。 <see cref="CriAtomEx.SetUserAllocator"/> メソッドによるアロケーター登録を行わずにACBファイルとAWBファイルの一致確認を行うには、 <see cref="CriAtomExAcb.IsCompatibleAwb"/> 関数に本関数が返すサイズ分のメモリをワーク領域として渡す必要があります。
+		///  ワーク領域サイズの計算に失敗すると、本関数は -1 を返します。
+		///  ワーク領域サイズの計算に失敗した理由については、エラーコールバックのメッセージで確認可能です。
+		/// </para>
+		/// <para>
+		/// 備考：
+		/// ファイルがバインドされていない場合、acb_binderやawb_binderにはnullを指定してください。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// ワーク領域のサイズはライブラリ初期化時（ <see cref="CriAtomEx.Initialize"/> 関数実行時）に指定したパラメーターによって変化します。
+		///  そのため、本関数を実行する前に、ライブラリを初期化しておく必要があります。
+		/// </para>
+		/// <nativeinfo declaration="CriSint32 criAtomExAcb_CalculateWorkSizeForVerifyAwbFile(CriFsBinderHn acb_binder, const CriChar8 *acb_path, CriFsBinderHn awb_binder, const CriChar8 *awb_path, CriSint32 buffer_size)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomExAcb.IsCompatibleAwb"/>
+		public static Int32 CalculateWorkSizeForVerifyAwbFile(CriFsBinder acbBinder, ArgString acbPath, CriFsBinder awbBinder, ArgString awbPath, Int32 bufferSize)
+		{
+			return NativeMethods.criAtomExAcb_CalculateWorkSizeForVerifyAwbFile(acbBinder?.NativeHandle ?? default, acbPath.GetPointer(stackalloc byte[acbPath.BufferSize]), awbBinder?.NativeHandle ?? default, awbPath.GetPointer(stackalloc byte[awbPath.BufferSize]), bufferSize);
+		}
+
+		/// <summary>ACBファイルとAWBファイルの一致確認 </summary>
+		/// <param name="acbBinder">ACBファイルを含むバインダーのハンドル </param>
+		/// <param name="acbPath">ACBファイルのパス </param>
+		/// <param name="awbBinder">AWBファイルを含むバインダーのハンドル </param>
+		/// <param name="awbPath">AWBファイルのパス </param>
+		/// <param name="bufferSize">バッファサイズ </param>
+		/// <param name="slotIndex">スロット番号 </param>
+		/// <returns>CriBool ACBファイルとAWBファイルの組み合わせが一致しているかどうか </returns>
+		/// <remarks>
+		/// <para>
+		/// 説明:
+		/// ACBファイルとAWBファイルの組み合わせが正しいかどうかを判定します。
+		///  ACBファイルとAWBファイルの組み合わせが正しい場合、本関数は true を返します。
+		///  第7引数（slot_index）を指定している場合、 AWBファイルをアタッチするスロットの番号が合わせて出力されます。 
+		///  本関数が false を返した場合、以下のいずれかに該当しています。<list type="bullet">
+		/// <item><description>ACBファイルとAWBファイルの組み合わせが正しくない</description></item>
+		/// <item><description>検証中に何らかのエラーが発生した 後者に該当した場合にはその理由がエラーコールバックで通知されます。
+		/// </description></item>
+		/// </list>
+		/// </para>
+		/// <para>
+		/// 備考：
+		/// ファイルがバインドされていない場合、acb_binderやawb_binderにはnullを指定してください。
+		/// </para>
+		/// <para>
+		/// 注意:
+		/// 本関数を実行する前に、ライブラリを初期化しておく必要があります。
+		///  本関数はデバッグ用です。本関数を実行すると秒単位で処理がブロックされます。
+		///  本関数の処理にかかる時間はバッファサイズによって変動します。
+		///  （AWBデータを逐次バッファにロードしてハッシュ値を計算します。）
+		///  そのため、バッファサイズが小さすぎる場合は処理時間が極端に長くなる恐れがあります。 
+		/// </para>
+		/// <nativeinfo declaration="CriBool criAtomExAcb_IsCompatibleAwb(CriFsBinderHn acb_binder, const CriChar8 *acb_path, CriFsBinderHn awb_binder, const CriChar8 *awb_path, CriSint32 buffer_size, void *work, CriSint32 work_size, CriUint16 *slot_index)"/>
+		/// </remarks>
+		/// <seealso cref="CriAtomExAcb.CalculateWorkSizeForVerifyAwbFile"/>
+		public static unsafe bool IsCompatibleAwb(CriFsBinder acbBinder, ArgString acbPath, CriFsBinder awbBinder, ArgString awbPath, Int32 bufferSize, out UInt16 slotIndex)
+		{
+			fixed (UInt16* slotIndexPtr = &slotIndex)
+				return NativeMethods.criAtomExAcb_IsCompatibleAwb(acbBinder?.NativeHandle ?? default, acbPath.GetPointer(stackalloc byte[acbPath.BufferSize]), awbBinder?.NativeHandle ?? default, awbPath.GetPointer(stackalloc byte[awbPath.BufferSize]), bufferSize, default, default, slotIndexPtr);
+		}
 
 		/// <summary>オンメモリACBデータのロードに必要なワーク領域サイズの計算 </summary>
 		/// <param name="acbData">ACBデータアドレス </param>
@@ -122,7 +193,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomExPlayer.SetCueId"/>
 		public static CriAtomExAcb LoadAcbData(IntPtr acbData, Int32 acbDataSize, CriFsBinder awbBinder, ArgString awbPath)
 		{
-			using var _ = new NativeAllocator.BindDataSectionScope(acbData, acbDataSize);
 			IntPtr handle;
 			return ((handle = NativeMethods.criAtomExAcb_LoadAcbData(acbData, acbDataSize, awbBinder?.NativeHandle ?? default, awbPath.GetPointer(stackalloc byte[awbPath.BufferSize]), default, default)) == IntPtr.Zero) ? default : new CriAtomExAcb(handle);
 		}
@@ -148,7 +218,6 @@ namespace CriWare
 		/// <seealso cref="CriAtomExAcb.LoadAcbData"/>
 		public static CriAtomExAcb LoadAcbDataById(IntPtr acbData, Int32 acbDataSize, CriFsBinder awbBinder, UInt16 awbId)
 		{
-			using var _ = new NativeAllocator.BindDataSectionScope(acbData, acbDataSize);
 			IntPtr handle;
 			return ((handle = NativeMethods.criAtomExAcb_LoadAcbDataById(acbData, acbDataSize, awbBinder?.NativeHandle ?? default, awbId, default, default)) == IntPtr.Zero) ? default : new CriAtomExAcb(handle);
 		}
@@ -171,9 +240,9 @@ namespace CriWare
 		/// ワーク領域のサイズはライブラリ初期化時（ <see cref="CriAtomEx.Initialize"/> 関数実行時） に指定したパラメーターによって変化します。
 		///  そのため、本関数を実行する前に、ライブラリを初期化しておく必要があります。
 		///  本関数は完了復帰型の関数です。
-		///  ACBファイルのロードにかかる時間は、プラットフォームによって異なります。
+		///  ワーク領域サイズを計算する過程でファイルにアクセスするため、 処理の完了にかかる時間は、プラットフォームによって異なります。
 		///  ゲームループ等の画面更新が必要なタイミングで本関数を実行するとミリ秒単位で 処理がブロックされ、フレーム落ちが発生する恐れがあります。
-		///  ACBファイルのロードは、シーンの切り替わり等、負荷変動を許容できる タイミングで行うようお願いいたします。
+		///  本関数の呼び出しはシーンの切り替わり等、 負荷変動を許容できるタイミングで行うようお願いいたします。
 		/// </para>
 		/// <nativeinfo declaration="CriSint32 criAtomExAcb_CalculateWorkSizeForLoadAcbFile(CriFsBinderHn acb_binder, const CriChar8 *acb_path, CriFsBinderHn awb_binder, const CriChar8 *awb_path)"/>
 		/// </remarks>
@@ -669,7 +738,7 @@ namespace CriWare
 		///  この際、検索の順序は、ACBデータのロード順とは逆順で行われます。
 		///  （後からロードされたデータから優先的に検索が行われます。）
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcb_GetCueNameByIndex(CriAtomExAcbHn acb_hn, CriAtomExCueIndex index)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcb_GetCueNameByIndex(CriAtomExAcbHn acb_hn, CriAtomExCueIndex index)"/>
 		/// </remarks>
 		public NativeString GetCueNameByIndex(Int32 index)
 		{
@@ -692,7 +761,7 @@ namespace CriWare
 		///  この際、検索の順序は、ACBデータのロード順とは逆順で行われます。
 		///  （後からロードされたデータから優先的に検索が行われます。）
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcb_GetCueNameById(CriAtomExAcbHn acb_hn, CriAtomExCueId id)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcb_GetCueNameById(CriAtomExAcbHn acb_hn, CriAtomExCueId id)"/>
 		/// </remarks>
 		public NativeString GetCueNameById(Int32 id)
 		{
@@ -761,7 +830,7 @@ namespace CriWare
 		///  この際、検索の順序は、ACBデータのロード順とは逆順で行われます。
 		///  （後からロードされたデータから優先的に検索が行われます。）
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcb_GetUserDataById(CriAtomExAcbHn acb_hn, CriAtomExCueId id)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcb_GetUserDataById(CriAtomExAcbHn acb_hn, CriAtomExCueId id)"/>
 		/// </remarks>
 		public NativeString GetUserDataById(Int32 id)
 		{
@@ -784,7 +853,7 @@ namespace CriWare
 		///  この際、検索の順序は、ACBデータのロード順とは逆順で行われます。
 		///  （後からロードされたデータから優先的に検索が行われます。）
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcb_GetUserDataByName(CriAtomExAcbHn acb_hn, const CriChar8 *name)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcb_GetUserDataByName(CriAtomExAcbHn acb_hn, const CriChar8 *name)"/>
 		/// </remarks>
 		public NativeString GetUserDataByName(ArgString name)
 		{
@@ -1836,7 +1905,7 @@ namespace CriWare
 		/// インデックスを指定してACBオブジェクト内のストリームAWBスロット名を取得します。
 		///  取得したスロット名は <see cref="CriAtomExAcb.AttachAwbFile"/> 関数の第4引数や、 <see cref="CriAtomExAcb.DetachAwbFile"/> 関数の第2引数のスロット指定に使用します。
 		/// </para>
-		/// <nativeinfo declaration="const CriChar8* criAtomExAcb_GetAwbFileSlotName(CriAtomExAcbHn acb_hn, CriUint16 index)"/>
+		/// <nativeinfo declaration="const CriChar8 * criAtomExAcb_GetAwbFileSlotName(CriAtomExAcbHn acb_hn, CriUint16 index)"/>
 		/// </remarks>
 		public NativeString GetAwbFileSlotName(UInt16 index)
 		{

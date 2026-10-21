@@ -734,10 +734,6 @@ namespace CriWare
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern Int32 criAtomExAsrRack_GetNumBuses(Int32 rackId);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-			internal static extern Int32 criAtomExAsrRack_GetPcmDataFloat32(Int32 rackId, Int32 outputChannels, Int32 outputSamples, Single** outputBuffer);
-			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
-			internal static extern Int32 criAtomExAsrRack_GetNumBufferedSamples(Int32 rackId);
-			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern NativeBool criAtomExAsrRack_GetAmplitudeAnalyzerRms(Int32 rackId, Int32 busNo, Single* rms, UInt32 numChannels);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern NativeBool criAtomExAsrRack_GetAmplitudeAnalyzerRmsByName(Int32 rackId, IntPtr busName, Single* rms, UInt32 numChannels);
@@ -794,6 +790,10 @@ namespace CriWare
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern Int32 criAtomExAsrRack_GetPassThroughRackId();
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern Int32 criAtomExAsrRack_GetPcmDataFloat32(Int32 rackId, Int32 outputChannels, Int32 outputSamples, Single** outputBuffer);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern Int32 criAtomExAsrRack_GetNumBufferedSamples(Int32 rackId);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomExAsrRack_SetDefaultConfig_(CriAtomExAsrRack.Config* pConfig);
 #else
 			internal static Int32 criAtomExAsrRack_CalculateWorkSize(CriAtomExAsrRack.Config* config){return default(Int32);}
@@ -833,8 +833,6 @@ namespace CriWare
 		internal static void criAtomExAsrRack_SetBusFilterCallbackByName(Int32 rackId, IntPtr busName, IntPtr preFunc, IntPtr postFunc, IntPtr obj){}
 		internal static void criAtomExAsrRack_SetAlternateRackId(Int32 rackId, Int32 altRackId){}
 		internal static Int32 criAtomExAsrRack_GetNumBuses(Int32 rackId){return default(Int32);}
-		internal static Int32 criAtomExAsrRack_GetPcmDataFloat32(Int32 rackId, Int32 outputChannels, Int32 outputSamples, Single** outputBuffer){return default(Int32);}
-		internal static Int32 criAtomExAsrRack_GetNumBufferedSamples(Int32 rackId){return default(Int32);}
 		internal static NativeBool criAtomExAsrRack_GetAmplitudeAnalyzerRms(Int32 rackId, Int32 busNo, Single* rms, UInt32 numChannels){return default(NativeBool);}
 		internal static NativeBool criAtomExAsrRack_GetAmplitudeAnalyzerRmsByName(Int32 rackId, IntPtr busName, Single* rms, UInt32 numChannels){return default(NativeBool);}
 		internal static NativeBool criAtomExAsrRack_GetCompressorGain(Int32 rackId, Int32 busNo, Single* gain, UInt32 numChannels){return default(NativeBool);}
@@ -863,6 +861,8 @@ namespace CriWare
 		internal static Int32 criAtomExAsrRack_GetChannelBasedAudioRackId(){return default(Int32);}
 		internal static Int32 criAtomExAsrRack_GetObjectBasedAudioRackId(){return default(Int32);}
 		internal static Int32 criAtomExAsrRack_GetPassThroughRackId(){return default(Int32);}
+		internal static Int32 criAtomExAsrRack_GetPcmDataFloat32(Int32 rackId, Int32 outputChannels, Int32 outputSamples, Single** outputBuffer){return default(Int32);}
+		internal static Int32 criAtomExAsrRack_GetNumBufferedSamples(Int32 rackId){return default(Int32);}
 		internal static void criAtomExAsrRack_SetDefaultConfig_(CriAtomExAsrRack.Config* pConfig){}
 #endif
 		}
@@ -1063,6 +1063,8 @@ namespace CriWare
 			internal static extern void criAtomExPlayer_Set3dSourceHn(IntPtr player, IntPtr source);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomExPlayer_Set3dSourceListHn(IntPtr player, IntPtr sourceList);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern void criAtomExPlayer_Set3dSourcePlaybackPositionUpdateType(IntPtr player, CriAtomEx3dSource.PlaybackPositionUpdateType type);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomExPlayer_Set3dListenerHn(IntPtr player, IntPtr listener);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
@@ -1267,6 +1269,7 @@ namespace CriWare
 		internal static void criAtomExPlayer_ClearAisacControls(IntPtr player){}
 		internal static void criAtomExPlayer_Set3dSourceHn(IntPtr player, IntPtr source){}
 		internal static void criAtomExPlayer_Set3dSourceListHn(IntPtr player, IntPtr sourceList){}
+		internal static void criAtomExPlayer_Set3dSourcePlaybackPositionUpdateType(IntPtr player, CriAtomEx3dSource.PlaybackPositionUpdateType type){}
 		internal static void criAtomExPlayer_Set3dListenerHn(IntPtr player, IntPtr listener){}
 		internal static Single criAtomExPlayer_GetAisacControlById(IntPtr player, UInt32 controlId){return default(Single);}
 		internal static Single criAtomExPlayer_GetAisacControlByName(IntPtr player, IntPtr controlName){return default(Single);}
@@ -1486,6 +1489,10 @@ namespace CriWare
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx_SetMonitoringVoiceStopPlaybackId(UInt32 playbackId);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern void criAtomEx_SetExtraWorkSizeForRegisterAcf(Int32 extraWorkSize);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern Int32 criAtomEx_GetExtraWorkSizeForRegisterAcfData();
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx_SetDefaultConfigForUserPcmOutput_(CriAtomEx.ConfigForUserPcmOutput* pConfig);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx_SetUserAllocator_(IntPtr pMallocFunc, IntPtr pFreeFunc, IntPtr pObj);
@@ -1568,6 +1575,8 @@ namespace CriWare
 		internal static void criAtomEx_EnumerateVoiceInfos(IntPtr func, IntPtr obj){}
 		internal static void criAtomEx_SetMonitoringVoiceStopCallback(IntPtr func, IntPtr obj){}
 		internal static void criAtomEx_SetMonitoringVoiceStopPlaybackId(UInt32 playbackId){}
+		internal static void criAtomEx_SetExtraWorkSizeForRegisterAcf(Int32 extraWorkSize){}
+		internal static Int32 criAtomEx_GetExtraWorkSizeForRegisterAcfData(){return default(Int32);}
 		internal static void criAtomEx_SetDefaultConfigForUserPcmOutput_(CriAtomEx.ConfigForUserPcmOutput* pConfig){}
 		internal static void criAtomEx_SetUserAllocator_(IntPtr pMallocFunc, IntPtr pFreeFunc, IntPtr pObj){}
 		internal static void criAtomEx_SetDefaultConfig_(CriAtomEx.Config* pConfig){}
@@ -1716,6 +1725,8 @@ namespace CriWare
 			internal static extern NativeString criAtomExAcf_FindBusName(IntPtr busName);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern IntPtr criAtomExAcf_GetOutputPortHnByName(IntPtr name);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern Int32 criAtomExAcf_GetExtraWorkSizeForLoadAcbData();
 #else
 			internal static Int32 criAtomExAcf_GetNumAisacControls(){return default(Int32);}
 		internal static NativeBool criAtomExAcf_GetAisacControlInfo(UInt16 index, CriAtomEx.AisacControlInfo* info){return default(NativeBool);}
@@ -1758,6 +1769,7 @@ namespace CriWare
 		internal static Int32 criAtomExAcf_GetMaxBusesOfDspBusSettings(){return default(Int32);}
 		internal static NativeString criAtomExAcf_FindBusName(IntPtr busName){return default(NativeString);}
 		internal static IntPtr criAtomExAcf_GetOutputPortHnByName(IntPtr name){return default(IntPtr);}
+		internal static Int32 criAtomExAcf_GetExtraWorkSizeForLoadAcbData(){return default(Int32);}
 #endif
 		}
 	}
@@ -1892,6 +1904,10 @@ namespace CriWare
 			internal static extern NativeString criAtomExAcb_GetAwbFileSlotName(IntPtr acbHn, UInt16 index);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern NativeBool criAtomExAcb_IsAttachedAwbFile(IntPtr acbHn, IntPtr awbName);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern Int32 criAtomExAcb_CalculateWorkSizeForVerifyAwbFile(IntPtr acbBinder, IntPtr acbPath, IntPtr awbBinder, IntPtr awbPath, Int32 bufferSize);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern NativeBool criAtomExAcb_IsCompatibleAwb(IntPtr acbBinder, IntPtr acbPath, IntPtr awbBinder, IntPtr awbPath, Int32 bufferSize, IntPtr work, Int32 workSize, UInt16* slotIndex);
 #else
 			internal static Int32 criAtomExAcb_CalculateWorkSizeForLoadAcbData(IntPtr acbData, Int32 acbDataSize, IntPtr awbBinder, IntPtr awbPath){return default(Int32);}
 		internal static Int32 criAtomExAcb_CalculateWorkSizeForLoadAcbDataById(IntPtr acbData, Int32 acbDataSize, IntPtr awbBinder, UInt16 awbId){return default(Int32);}
@@ -1956,6 +1972,8 @@ namespace CriWare
 		internal static Int32 criAtomExAcb_GetNumAwbFileSlots(IntPtr acbHn){return default(Int32);}
 		internal static NativeString criAtomExAcb_GetAwbFileSlotName(IntPtr acbHn, UInt16 index){return default(NativeString);}
 		internal static NativeBool criAtomExAcb_IsAttachedAwbFile(IntPtr acbHn, IntPtr awbName){return default(NativeBool);}
+		internal static Int32 criAtomExAcb_CalculateWorkSizeForVerifyAwbFile(IntPtr acbBinder, IntPtr acbPath, IntPtr awbBinder, IntPtr awbPath, Int32 bufferSize){return default(Int32);}
+		internal static NativeBool criAtomExAcb_IsCompatibleAwb(IntPtr acbBinder, IntPtr acbPath, IntPtr awbBinder, IntPtr awbPath, Int32 bufferSize, IntPtr work, Int32 workSize, UInt16* slotIndex){return default(NativeBool);}
 #endif
 		}
 	}
@@ -2406,6 +2424,8 @@ namespace CriWare
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx3dSource_SetRandomPositionResultCallback(IntPtr ex3dSource, IntPtr func, IntPtr obj);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern void criAtomEx3dSource_SetCuboidExtent(IntPtr ex3dSource, CriAtomEx3dSource.CuboidExtent* cuboidExtent);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx3dSource_SetDefaultConfig_(CriAtomEx3dSource.Config* pConfig);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx3dSource_SetDefaultConfigForRandomPosition_(CriAtomEx3dSource.RandomPositionConfig* pConfig);
@@ -2444,6 +2464,7 @@ namespace CriWare
 		internal static void criAtomEx3dSource_SetRandomPositionCalculationCallback(IntPtr ex3dSource, IntPtr func, IntPtr obj){}
 		internal static void criAtomEx3dSource_SetRandomPositionList(IntPtr ex3dSource, CriAtomEx.Vector* positionList, UInt32 length){}
 		internal static void criAtomEx3dSource_SetRandomPositionResultCallback(IntPtr ex3dSource, IntPtr func, IntPtr obj){}
+		internal static void criAtomEx3dSource_SetCuboidExtent(IntPtr ex3dSource, CriAtomEx3dSource.CuboidExtent* cuboidExtent){}
 		internal static void criAtomEx3dSource_SetDefaultConfig_(CriAtomEx3dSource.Config* pConfig){}
 		internal static void criAtomEx3dSource_SetDefaultConfigForRandomPosition_(CriAtomEx3dSource.RandomPositionConfig* pConfig){}
 		internal static void criAtomEx3dSource_SetMinMaxDistance_(IntPtr ex3dSource, Single minAttenuationDistance, Single maxAttenuationDistance){}
@@ -2469,6 +2490,8 @@ namespace CriWare
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx3dSourceList_RemoveAll(IntPtr ex3dSourceList);
 			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
+			internal static extern void criAtomEx3dSourceList_SetVolumeAdjustmentType(IntPtr ex3dSourceList, CriAtomEx3dSourceList.VolumeAdjustmentType volumeAdjustmentType);
+			[DllImport(CriAtomCSharp.libraryName, CallingConvention = CriAtomCSharp.callingConversion)]
 			internal static extern void criAtomEx3dSourceList_SetDefaultConfig_(CriAtomEx3dSourceList.Config* pConfig);
 #else
 			internal static Int32 criAtomEx3dSourceList_CalculateWorkSize(CriAtomEx3dSourceList.Config* config){return default(Int32);}
@@ -2477,6 +2500,7 @@ namespace CriWare
 		internal static void criAtomEx3dSourceList_Add(IntPtr ex3dSourceList, IntPtr ex3dSource){}
 		internal static void criAtomEx3dSourceList_Remove(IntPtr ex3dSourceList, IntPtr ex3dSource){}
 		internal static void criAtomEx3dSourceList_RemoveAll(IntPtr ex3dSourceList){}
+		internal static void criAtomEx3dSourceList_SetVolumeAdjustmentType(IntPtr ex3dSourceList, CriAtomEx3dSourceList.VolumeAdjustmentType volumeAdjustmentType){}
 		internal static void criAtomEx3dSourceList_SetDefaultConfig_(CriAtomEx3dSourceList.Config* pConfig){}
 #endif
 		}

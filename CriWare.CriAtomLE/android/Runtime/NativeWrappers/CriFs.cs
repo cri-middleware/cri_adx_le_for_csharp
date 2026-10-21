@@ -203,7 +203,7 @@ namespace CriWare
 			return (CriErr.Error)NativeMethods.criFs_EnableAssetsAccess_ANDROID(vm, jobj);
 		}
 
-		/// <summary>Androidプロジェクト内のassetsフォルダーに対するアクセスの有効化(プレフィックス指定) </summary>
+		/// <summary>Androidプロジェクト内のassetsフォルダーに対するアクセスの有効化(プレフィックス指定). </summary>
 		/// <param name="vm">JavaVMオブジェクトへの参照 </param>
 		/// <param name="jobj">android.content.Contextオブジェクト </param>
 		/// <param name="prefix">assetsフォルダーへのアクセスを示すプレフィックス </param>
